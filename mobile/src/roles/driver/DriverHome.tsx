@@ -1,0 +1,221 @@
+import GoHome from '../../components/GoHome';
+import LocationMap from '../../components/LocationMap';
+import RouteEstimate from '../../components/RouteEstimate';
+import { formatTonnes } from '../../domain/loadCapacity';
+import { styles } from '../../shared/styles';
+import { RouteStops, cityOf } from '../../shared/ui';
+import { formatNumberWithSpaces, formatPriceText } from '../../utils/numberFormatting';
+import ContactCard from '../../components/ContactCard';
+import { roleLabel } from '../../shared/contact';
+import { useHome } from '../shared/HomeContext';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
+
+// Driver home: map with loads, go online, expenses and active trips.
+export function DriverHome() {
+  const {
+    role,
+    language,
+    fullName,
+    phoneKey,
+    homeLocation,
+    profilePhoto,
+    onTabChange,
+    setScreen,
+    setProfileSection,
+    setOrigin,
+    setDestination,
+    setOriginPoint,
+    setDestinationPoint,
+    setWeight,
+    setTrailerType,
+    setCreateStep,
+    selectedBooking,
+    setSelectedBooking,
+    expandedTripId,
+    setExpandedTripId,
+    labels,
+    driverTripRequests,
+    driverTripOffersByLoad,
+    driverTripLoadIds,
+    resetLoadForm,
+    openMarketplaceLoad,
+    marketplaceLoads,
+    online,
+    setOnline,
+    setSkippedOrders,
+    activeTrip,
+    setNavigatorOpen,
+    activeTripBooking,
+    openNavigatorFor,
+  } = useHome();
+  return (
+    <>
+      <View>
+        <GoHome
+          role="driver"
+          language={language}
+          name={fullName}
+          photo={profilePhoto}
+          home={homeLocation}
+          loads={marketplaceLoads.map((item) => ({
+            id: item.id,
+            from: cityOf(item.from),
+            to: cityOf(item.to),
+            price: formatPriceText(item.price),
+            cargo: item.cargo,
+            point: item.originPoint,
+          }))}
+          onOpenProfile={() => { setProfileSection('overview'); onTabChange('profile'); }}
+          onPost={(vehicle, target) => {
+            resetLoadForm();
+            if (homeLocation) { setOriginPoint(homeLocation); setOrigin(homeLocation.label); }
+            if (target) { setDestinationPoint(target); setDestination(target.label); }
+            setTrailerType(vehicle.trailerType);
+            setWeight(vehicle.weight);
+            setCreateStep(0);
+            setScreen('create');
+          }}
+          onSelectLoad={(id) => {
+            const selected = marketplaceLoads.find((item) => item.id === id);
+            if (selected) { onTabChange('loads'); openMarketplaceLoad(selected); }
+          }}
+          onOpenLoads={() => onTabChange('loads')}
+          online={online}
+          onToggleOnline={() => { setOnline((value) => !value); setSkippedOrders([]); }}
+          activeTrip={activeTrip && activeTripBooking ? {
+            route: activeTripBooking.route,
+            stage: activeTrip.stage,
+            onOpen: () => setNavigatorOpen(true),
+          } : null}
+        />
+
+
+        {role === 'driver' && (
+          <Pressable onPress={() => setScreen('expenses')} style={styles.expenseAction}>
+            <View style={styles.expenseActionIcon}>
+              <MaterialCommunityIcons name="calculator-variant-outline" size={22} color="#2563EB" />
+            </View>
+            <View style={styles.expenseActionTextWrap}>
+              <Text style={styles.expenseActionTitle}>Safar xarajatlari</Text>
+              <Text style={styles.expenseActionSubtitle}>Yoqilg‘i, yo‘l, bojxona va boshqa sarflar</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color="#64748B" />
+          </Pressable>
+        )}
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>{labels.active}</Text>
+        </View>
+        {driverTripLoadIds.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyIcon}>◎</Text>
+            <Text style={styles.emptyText}>{labels.none}</Text>
+          </View>
+        ) : (
+          <>
+            {driverTripLoadIds.map((loadId) => {
+              const booking = driverTripRequests.find((request) => request.loadId === loadId);
+              const offer = driverTripOffersByLoad.get(loadId);
+              const relatedLoad = marketplaceLoads.find((load) => load.id === loadId);
+              const route = booking?.route ?? offer?.route ??
+                (relatedLoad ? `${relatedLoad.from} → ${relatedLoad.to}` : 'Safar');
+              const cargo = booking?.cargo ?? offer?.cargo ?? relatedLoad?.cargo;
+              const expanded = expandedTripId === loadId || selectedBooking?.loadId === loadId;
+              const tripOrigin = booking?.originPoint ?? relatedLoad?.originPoint;
+              const tripDestination = booking?.destinationPoint ?? relatedLoad?.destinationPoint;
+              const offerStatus = offer?.status === 'accepted'
+                ? language === 'ru' ? 'Предложение принято' : language === 'en' ? 'Offer accepted' : 'Taklif qabul qilindi'
+                : offer?.status === 'rejected'
+                  ? language === 'ru' ? 'Предложение отклонено' : language === 'en' ? 'Offer declined' : 'Taklif rad etildi'
+                  : language === 'ru' ? 'Цена отправлена · ожидает ответа' : language === 'en' ? 'Price sent · awaiting response' : 'Narx yuborildi · javob kutilmoqda';
+              return (
+                <View key={loadId}>
+                <Pressable
+                  onPress={() => {
+                    setSelectedBooking(null);
+                    setExpandedTripId((current) => (current === loadId || selectedBooking?.loadId === loadId ? null : loadId));
+                  }}
+                  style={[styles.loadCard, expanded && styles.loadCardExpanded]}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded }}
+                  accessibilityLabel={`${route}, ${cargo ?? ''}`}
+                >
+                  <Text style={styles.loadRoute}>{route}</Text>
+                  <RouteStops
+                    from={booking?.originPoint?.label ?? relatedLoad?.originPoint?.label}
+                    to={booking?.destinationPoint?.label ?? relatedLoad?.destinationPoint?.label}
+                  />
+                  {!!cargo && <Text style={styles.loadDetails}>{cargo}</Text>}
+                  {!!(booking?.tonnes ?? offer?.tonnes) && (
+                    <Text style={styles.loadStatus}>
+                      {language === 'ru' ? 'Ваша часть' : language === 'en' ? 'Your share' : 'Sizning qismingiz'}: {formatTonnes((booking?.tonnes ?? offer?.tonnes) as number)} t
+                    </Text>
+                  )}
+                  {!!booking?.details && <Text style={styles.loadDetails}>{booking.details}</Text>}
+                  {booking && (
+                    <>
+                      <Text style={styles.loadDetails}>{formatPriceText(booking.price)}</Text>
+                      <Text style={[styles.loadStatus, booking.status === 'rejected' && styles.rejectedStatus]}>
+                        {booking.status === 'accepted' ? 'Bron tasdiqlandi' : booking.status === 'rejected' ? 'So‘rov rad etildi' : 'Bron so‘rovi yuborildi · javob kutilmoqda'}
+                      </Text>
+                    </>
+                  )}
+                  {offer && (
+                    <>
+                      <Text style={styles.loadDetails}>
+                        {language === 'ru' ? 'Ваша цена' : language === 'en' ? 'Your offer' : 'Sizning narxingiz'}:
+                        {' '}{formatNumberWithSpaces(offer.amount)} {offer.currency ?? relatedLoad?.currency ?? 'USD'}
+                      </Text>
+                      <Text style={[styles.loadStatus, offer.status === 'rejected' && styles.rejectedStatus]}>
+                        {offerStatus}
+                      </Text>
+                    </>
+                  )}
+                  <Text style={styles.detailLink}>
+                    {expanded
+                      ? (language === 'ru' ? 'Скрыть карту ▲' : language === 'en' ? 'Hide map ▲' : 'Xaritani yopish ▲')
+                      : 'Xarita va tafsilotlar ›'}
+                  </Text>
+                </Pressable>
+                {expanded && (
+                  <View style={styles.tripInline}>
+                    {(tripOrigin || tripDestination) && (
+                      <View style={styles.routeMap}>
+                        <LocationMap origin={tripOrigin ?? null} destination={tripDestination} />
+                      </View>
+                    )}
+                    <RouteEstimate origin={tripOrigin ?? null} destination={tripDestination ?? null} language={language} />
+                    {!!relatedLoad?.details && <Text style={styles.loadDetails}>{relatedLoad.details}</Text>}
+                  </View>
+                )}
+                {(booking?.status ?? offer?.status) !== 'rejected' && !!(booking?.ownerPhone ?? relatedLoad?.ownerPhone ?? offer?.ownerPhone) && (
+                  <View style={{ marginTop: -4, marginBottom: 10 }}>
+                    <ContactCard
+                      loadId={loadId}
+                      me={{ phone: phoneKey, name: fullName }}
+                      peer={{
+                        name: booking?.ownerName ?? relatedLoad?.ownerName ?? offer?.ownerName ?? roleLabel('shipper', language) ?? '',
+                        phone: booking?.ownerPhone ?? relatedLoad?.ownerPhone ?? offer?.ownerPhone,
+                        roleLabel: roleLabel('shipper', language),
+                      }}
+                      subtitle={`${route}${cargo ? ` · ${cargo}` : ''}`}
+                      language={language}
+                    />
+                  </View>
+                )}
+                {booking?.status === 'accepted' && (
+                  <Pressable onPress={() => openNavigatorFor(booking)} style={styles.navigatorButton} accessibilityRole="button">
+                    <MaterialCommunityIcons name="navigation-variant" size={18} color="#FFFFFF" />
+                    <Text style={styles.navigatorButtonText}>{language === 'ru' ? 'Навигатор' : language === 'en' ? 'Navigator' : 'Navigatorni ochish'}</Text>
+                  </Pressable>
+                )}
+                </View>
+              );
+            })}
+          </>
+        )}
+      </View>
+    </>
+  );
+}

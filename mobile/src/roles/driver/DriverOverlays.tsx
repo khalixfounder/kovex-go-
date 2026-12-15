@@ -1,0 +1,73 @@
+import IncomingOrder from '../../components/IncomingOrder';
+import NavigatorScreen from '../../components/NavigatorScreen';
+import { formatTonnes } from '../../domain/loadCapacity';
+import { formatPriceText } from '../../utils/numberFormatting';
+import { useHome } from '../shared/HomeContext';
+
+// Driver: incoming order card and the navigator.
+export function DriverOverlays() {
+  const {
+    role,
+    language,
+    phoneKey,
+    fullName,
+    homeLocation,
+    capacityOf,
+    setOnline,
+    activeTrip,
+    navigatorOpen,
+    setNavigatorOpen,
+    saveActiveTrip,
+    activeTripBooking,
+    incomingOrder,
+    skipOrder,
+    acceptOrder,
+  } = useHome();
+  return (
+    <>
+      {role === 'driver' && (
+        <IncomingOrder
+          order={incomingOrder ? {
+            id: incomingOrder.id,
+            from: incomingOrder.from,
+            to: incomingOrder.to,
+            price: formatPriceText(incomingOrder.price),
+            cargo: incomingOrder.cargo,
+            tonnes: capacityOf(incomingOrder).taken > 0 ? `${language === 'ru' ? 'осталось' : language === 'en' ? 'left' : 'qoldi'} ${formatTonnes(capacityOf(incomingOrder).remaining)} t` : undefined,
+            originPoint: incomingOrder.originPoint,
+            destinationPoint: incomingOrder.destinationPoint,
+          } : null}
+          driverPosition={homeLocation}
+          language={language}
+          onAccept={(id) => { void acceptOrder(id); }}
+          onSkip={skipOrder}
+        />
+      )}
+      {role === 'driver' && navigatorOpen && activeTrip && activeTripBooking && (
+        <NavigatorScreen
+          trip={{
+            id: activeTripBooking.id,
+            from: activeTripBooking.from ?? activeTripBooking.route.split(' → ')[0],
+            to: activeTripBooking.to ?? activeTripBooking.route.split(' → ')[1] ?? '',
+            price: formatPriceText(activeTripBooking.price),
+            cargo: activeTripBooking.cargo,
+            originPoint: activeTripBooking.originPoint,
+            destinationPoint: activeTripBooking.destinationPoint,
+            ownerPhone: activeTripBooking.ownerPhone,
+            ownerName: activeTripBooking.ownerName,
+            loadId: activeTripBooking.loadId,
+          }}
+          stage={activeTrip.stage}
+          language={language}
+          me={{ phone: phoneKey, name: fullName }}
+          fallbackStart={homeLocation}
+          onStage={(stage) => saveActiveTrip({ bookingId: activeTrip.bookingId, stage })}
+          onClose={() => {
+            setNavigatorOpen(false);
+            if (activeTrip.stage >= 3) { saveActiveTrip(null); setOnline(false); }
+          }}
+        />
+      )}
+    </>
+  );
+}

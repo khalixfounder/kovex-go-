@@ -1,0 +1,30 @@
+import DriverExpenseTracker from '../../components/DriverExpenseTracker';
+import { useHome } from '../shared/HomeContext';
+import { View } from 'react-native';
+
+// Driver: trip expenses.
+export function DriverExpenses() {
+  const {
+    selectedBooking,
+    driverExpensesKey,
+    driverTripRequests,
+  } = useHome();
+  return (
+    <>
+      <View>
+        <DriverExpenseTracker
+          storageKey={driverExpensesKey}
+          trips={driverTripRequests
+            .filter((request) => request.status !== 'rejected')
+            .map((request) => ({
+              id: request.id,
+              route: request.route,
+              cargo: request.cargo,
+              status: request.status === 'accepted' ? 'accepted' as const : 'requested' as const,
+            }))}
+          defaultTripId={selectedBooking?.id}
+        />
+      </View>
+    </>
+  );
+}

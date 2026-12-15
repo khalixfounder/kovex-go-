@@ -1,0 +1,173 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import SwipeToAccept from './SwipeToAccept';
+import { distanceKm } from './navigation';
+import type { LocationPoint } from './locationTypes';
+
+// The order card that slides up for an online driver: price, route,
+// distance to pickup, a countdown, and "slide to accept".
+
+type Lang = 'uz' | 'ru' | 'en';
+
+export type IncomingOrderLoad = {
+  id: string;
+  from: string;
+  to: string;
+  price: string;
+  cargo: string;
+  tonnes?: string;
+  originPoint?: LocationPoint;
+  destinationPoint?: LocationPoint;
+};
+
+type Props = {
+  order: IncomingOrderLoad | null;
+  driverPosition: LocationPoint | null;
+  language: string;
+  seconds?: number;
+  onAccept: (id: string) => void;
+  onSkip: (id: string) => void;
+};
+
+const copy = {
+  title: { uz: 'Yangi buyurtma', ru: 'Новый заказ', en: 'New order' },
+  toPickup: { uz: 'yuklash joyigacha', ru: 'до погрузки', en: 'to pickup' },
+  trip: { uz: 'yo‘l', ru: 'маршрут', en: 'trip' },
+  swipe: { uz: 'Surib qabul qiling', ru: 'Сдвиньте, чтобы принять', en: 'Slide to accept' },
+  accepted: { uz: 'Qabul qilindi', ru: 'Принято', en: 'Accepted' },
+  skip: { uz: 'O‘tkazib yuborish', ru: 'Пропустить', en: 'Skip' },
+  pickup: { uz: 'Yuklash', ru: 'Погрузка', en: 'Pickup' },
+  dropoff: { uz: 'Tushirish', ru: 'Выгрузка', en: 'Drop-off' },
+};
+
+const km = (value: number) => (value < 10 ? value.toFixed(1) : Math.round(value).toLocaleString('ru-RU')) + ' km';
+
+export default function IncomingOrder({ order, driverPosition, language, seconds = 30, onAccept, onSkip }: Props) {
+  const lang: Lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
+  const [left, setLeft] = useState(seconds);
+  const [accepted, setAccepted] = useState(false);
+  const orderId = order?.id;
+
+  useEffect(() => {
+    setLeft(seconds);
+    setAccepted(false);
+  }, [orderId, seconds]);
+
+  useEffect(() => {
+    if (!orderId || accepted) return undefined;
+    if (left <= 0) { onSkip(orderId); return undefined; }
+    const timer = setTimeout(() => setLeft((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [orderId, left, accepted, onSkip]);
+
+  if (!order) return null;
+  const toPickup = driverPosition && order.originPoint ? distanceKm(driverPosition, order.originPoint) * 1.25 : null;
+  const tripKm = order.originPoint && order.destinationPoint ? distanceKm(order.originPoint, order.destinationPoint) * 1.25 : null;
+  const progress = Math.max(0, left / seconds);
+
+  return (
+    <Modal transparent visible animationType="slide" onRequestClose={() => onSkip(order.id)}>
+      <View style={styles.backdrop}>
+        <View style={styles.card} accessibilityViewIsModal>
+          <View style={styles.timerTrack}>
+            <View style={[styles.timerFill, { width: `${progress * 100}%` }, left <= 10 && styles.timerUrgent]} />
+          </View>
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <View style={styles.pulse}><View style={styles.pulseDot} /></View>
+              <Text style={styles.title}>{copy.title[lang]}</Text>
+            </View>
+            <Text style={[styles.seconds, left <= 10 && styles.secondsUrgent]}>{left}s</Text>
+          </View>
+
+          <Text style={styles.price}>{order.price}</Text>
+          <View style={styles.metaRow}>
+            {toPickup !== null && (
+              <View style={styles.meta}>
+                <MaterialCommunityIcons name="navigation-variant" size={15} color="#2563EB" />
+                <Text style={styles.metaText}>{km(toPickup)} {copy.toPickup[lang]}</Text>
+              </View>
+            )}
+            {tripKm !== null && (
+              <View style={styles.meta}>
+                <MaterialCommunityIcons name="road-variant" size={15} color="#2563EB" />
+                <Text style={styles.metaText}>{km(tripKm)} {copy.trip[lang]}</Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.route}>
+            <View style={styles.timeline}>
+              <View style={[styles.dot, styles.dotFrom]} />
+              <View style={styles.line} />
+              <View style={[styles.dot, styles.dotTo]} />
+            </View>
+            <View style={styles.stops}>
+              <View>
+                <Text style={styles.stopLabel}>{copy.pickup[lang]}</Text>
+                <Text style={styles.stopCity} numberOfLines={1}>{order.from}</Text>
+                {!!order.originPoint && <Text style={styles.stopAddress} numberOfLines={1}>{order.originPoint.label}</Text>}
+              </View>
+              <View>
+                <Text style={styles.stopLabel}>{copy.dropoff[lang]}</Text>
+                <Text style={styles.stopCity} numberOfLines={1}>{order.to}</Text>
+                {!!order.destinationPoint && <Text style={styles.stopAddress} numberOfLines={1}>{order.destinationPoint.label}</Text>}
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.cargo}>
+            <MaterialCommunityIcons name="package-variant-closed" size={18} color="#475569" />
+            <Text style={styles.cargoText} numberOfLines={1}>{order.cargo}{order.tonnes ? ` · ${order.tonnes}` : ''}</Text>
+          </View>
+
+          <SwipeToAccept
+            label={copy.swipe[lang]}
+            doneLabel={copy.accepted[lang]}
+            onSlide={() => setAccepted(true)}
+            onAccept={() => onAccept(order.id)}
+          />
+          {!accepted && (
+            <Pressable onPress={() => onSkip(order.id)} style={styles.skip} accessibilityRole="button">
+              <Text style={styles.skipText}>{copy.skip[lang]}</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)' },
+  card: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 0, paddingBottom: 26, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  timerTrack: { height: 5, marginHorizontal: -20, backgroundColor: '#E2E8F0' },
+  timerFill: { height: 5, backgroundColor: '#2563EB' },
+  timerUrgent: { backgroundColor: '#F97316' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pulse: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#DCFCE7' },
+  pulseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#16A34A' },
+  title: { color: '#0F172A', fontSize: 17, fontWeight: '900' },
+  seconds: { minWidth: 48, textAlign: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', backgroundColor: '#EFF6FF', color: '#1D4ED8', fontSize: 14, fontWeight: '900' },
+  secondsUrgent: { backgroundColor: '#FFF7ED', color: '#EA580C' },
+  price: { color: '#0F172A', fontSize: 34, fontWeight: '900', letterSpacing: -1 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#EFF6FF' },
+  metaText: { color: '#1D4ED8', fontSize: 12, fontWeight: '800' },
+  route: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 20, backgroundColor: '#F6F8FC' },
+  timeline: { alignItems: 'center', paddingTop: 18, paddingBottom: 18 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  dotFrom: { backgroundColor: '#16A34A' },
+  dotTo: { backgroundColor: '#F97316' },
+  line: { flex: 1, width: 2, marginVertical: 3, backgroundColor: '#CBD5E1' },
+  stops: { flex: 1, minWidth: 0, gap: 12 },
+  stopLabel: { color: '#94A3B8', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },
+  stopCity: { color: '#0F172A', fontSize: 17, fontWeight: '900' },
+  stopAddress: { color: '#64748B', fontSize: 12, marginTop: 1 },
+  cargo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cargoText: { flex: 1, color: '#334155', fontSize: 14, fontWeight: '700' },
+  skip: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
+  skipText: { color: '#64748B', fontSize: 14, fontWeight: '800' },
+});

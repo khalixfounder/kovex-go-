@@ -1,0 +1,264 @@
+import LocationMap from '../../components/LocationMap';
+import MarketplaceMap from '../../components/MarketplaceMap';
+import RouteEstimate from '../../components/RouteEstimate';
+import { formatTonnes, parseTonnes } from '../../domain/loadCapacity';
+import { styles } from '../../shared/styles';
+import { CapacityBar, ProfileRow, RouteStops } from '../../shared/ui';
+import { formatNumberWithSpaces, formatPriceText, normalizeNumericInput } from '../../utils/numberFormatting';
+import { useHome } from './HomeContext';
+import { Pressable, Text, TextInput, View } from 'react-native';
+
+// Load market for drivers and carrier companies: list, map, details, booking and price offers.
+export function LoadMarket() {
+  const {
+    language,
+    ru,
+    tajik,
+    submittingBookingLoadId,
+    loadSearch,
+    setLoadSearch,
+    marketMapVisible,
+    setMarketMapVisible,
+    selectedLoad,
+    offerPrice,
+    setOfferPrice,
+    requestTonnes,
+    setRequestTonnes,
+    offerCurrency,
+    setOfferCurrency,
+    offerSent,
+    setOfferSent,
+    labels,
+    getDriverBooking,
+    getDriverActiveOffer,
+    openMarketplaceLoad,
+    selectedLoadOffer,
+    selectedLoadHasBooking,
+    hasDriverPendingRequest,
+    requestBooking,
+    sendBidOffer,
+    capacityOf,
+    marketplaceLoads,
+  } = useHome();
+  return (
+    <>
+      <View>
+        {selectedLoad ? (
+          <View style={styles.createPanel}>
+            <Text style={styles.loadRoute}>{selectedLoad.from} → {selectedLoad.to}</Text>
+            <ProfileRow label={language === 'ru' ? 'Откуда' : language === 'en' ? 'From' : 'Qayerdan'} value={selectedLoad.originPoint?.label ?? selectedLoad.from} />
+            <ProfileRow label={language === 'ru' ? 'Куда' : language === 'en' ? 'To' : 'Qayerga'} value={selectedLoad.destinationPoint?.label ?? selectedLoad.to} />
+            <Text style={styles.loadDetails}>{selectedLoad.cargo}</Text>
+            {!!selectedLoad.details && <Text style={styles.loadDetails}>{selectedLoad.details}</Text>}
+            <CapacityBar capacity={capacityOf(selectedLoad)} language={language} />
+            {capacityOf(selectedLoad).known && !selectedLoadHasBooking && (
+              <View>
+                <Text style={styles.fieldLabel}>
+                  {language === 'ru' ? 'Сколько тонн вы берёте?' : language === 'en' ? 'How many tonnes will you take?' : 'Necha tonna olasiz?'}
+                  {' '}({language === 'ru' ? 'макс.' : language === 'en' ? 'max' : 'maks.'} {formatTonnes(capacityOf(selectedLoad).remaining)} t)
+                </Text>
+                <View style={styles.tonnesRow}>
+                  <TextInput
+                    value={requestTonnes}
+                    onChangeText={(value) => { setRequestTonnes(value.replace(/[^0-9.,]/g, '')); setOfferSent(false); }}
+                    keyboardType="decimal-pad"
+                    placeholder="t"
+                    accessibilityLabel="Tonna"
+                    style={[styles.formInput, styles.tonnesInput]}
+                  />
+                  {[5, 10].filter((value) => value < capacityOf(selectedLoad).remaining).map((value) => (
+                    <Pressable
+                      key={value}
+                      onPress={() => { setRequestTonnes(String(value)); setOfferSent(false); }}
+                      style={[styles.trailerChoice, parseTonnes(requestTonnes) === value && styles.trailerChoiceActive]}
+                    >
+                      <Text style={[styles.trailerChoiceText, parseTonnes(requestTonnes) === value && styles.trailerChoiceTextActive]}>{value} t</Text>
+                    </Pressable>
+                  ))}
+                  <Pressable
+                    onPress={() => { setRequestTonnes(formatTonnes(capacityOf(selectedLoad).remaining)); setOfferSent(false); }}
+                    style={[styles.trailerChoice, parseTonnes(requestTonnes) === capacityOf(selectedLoad).remaining && styles.trailerChoiceActive]}
+                  >
+                    <Text style={[styles.trailerChoiceText, parseTonnes(requestTonnes) === capacityOf(selectedLoad).remaining && styles.trailerChoiceTextActive]}>
+                      {language === 'ru' ? 'Всё' : language === 'en' ? 'All' : 'Hammasi'} ({formatTonnes(capacityOf(selectedLoad).remaining)} t)
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+            {(selectedLoad.originPoint || selectedLoad.destinationPoint) && (
+              <View style={styles.routeMap}>
+                <LocationMap origin={selectedLoad.originPoint ?? null} destination={selectedLoad.destinationPoint} />
+              </View>
+            )}
+            <RouteEstimate
+              origin={selectedLoad.originPoint ?? null}
+              destination={selectedLoad.destinationPoint ?? null}
+              language={language}
+            />
+            <Text style={styles.loadPrice}>{formatPriceText(selectedLoad.price)}</Text>
+            <Text style={styles.profileHint}>Ushbu e’lon platformadagi namunaviy/demo ma’lumot bo‘lishi mumkin.</Text>
+            <TextInput
+              value={formatNumberWithSpaces(offerPrice)}
+              onChangeText={(value) => {
+                setOfferPrice(normalizeNumericInput(value));
+                setOfferSent(false);
+              }}
+              keyboardType="decimal-pad"
+              placeholder="Taklif narxingiz"
+              style={styles.formInput}
+              editable={!selectedLoadHasBooking}
+            />
+            <Text style={styles.fieldLabel}>Taklif valyutasi</Text>
+            <View style={styles.trailerChoices}>
+              {(['UZS', 'USD', 'RUB', 'TJS', 'KZT'] as const).map((code) => (
+                <Pressable
+                  key={code}
+                  onPress={() => {
+                    setOfferCurrency(code);
+                    setOfferSent(false);
+                  }}
+                  style={[styles.trailerChoice, offerCurrency === code && styles.trailerChoiceActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: offerCurrency === code }}
+                >
+                  <Text style={[styles.trailerChoiceText, offerCurrency === code && styles.trailerChoiceTextActive]}>
+                    {code}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Pressable
+              disabled={!offerPrice.trim() || offerSent || selectedLoadHasBooking}
+              style={[
+                styles.bookButton,
+                styles.offerSubmitButton,
+                (!offerPrice.trim() || offerSent || selectedLoadHasBooking) && styles.disabledAction,
+              ]}
+              onPress={() => sendBidOffer(selectedLoad)}
+            >
+              <Text style={styles.bookButtonText}>
+                {offerSent ? 'Narx taklifi yuborildi' : selectedLoadOffer ? 'Taklifni yangilash' : 'Narx taklif qilish'}
+              </Text>
+            </Pressable>
+            <Pressable
+              disabled={
+                selectedLoadHasBooking ||
+                Boolean(selectedLoadOffer) ||
+                submittingBookingLoadId === selectedLoad.id
+              }
+              style={[
+                styles.bookButton,
+                styles.detailBookButton,
+                (selectedLoadHasBooking ||
+                  Boolean(selectedLoadOffer) ||
+                  submittingBookingLoadId === selectedLoad.id) && styles.bookedButton,
+              ]}
+              onPress={() => requestBooking(selectedLoad)}
+            >
+              <Text style={styles.bookButtonText}>
+                {submittingBookingLoadId === selectedLoad.id
+                  ? 'Yuborilmoqda…'
+                  : selectedLoadHasBooking
+                  ? 'Bron so‘rovi yuborilgan'
+                  : selectedLoadOffer ? 'Narx taklifi yuborilgan' : 'Bron so‘rovi yuborish'}
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <Text style={styles.sectionTitle}>{labels.market}</Text>
+            <TextInput
+              value={loadSearch}
+              onChangeText={setLoadSearch}
+              placeholder={ru ? 'Маршрут, груз или город' : 'Yo‘nalish, yuk yoki shaharni qidiring'}
+              style={styles.formInput}
+            />
+            <View style={styles.marketViewToggle}>
+              <Pressable
+                onPress={() => setMarketMapVisible(false)}
+                style={[styles.marketViewButton, !marketMapVisible && styles.marketViewButtonActive]}
+              >
+                <Text style={[styles.marketViewText, !marketMapVisible && styles.marketViewTextActive]}>
+                  {ru ? 'Список' : language === 'en' ? 'List' : tajik ? 'Рӯйхат' : 'Ro‘yxat'}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setMarketMapVisible(true)}
+                style={[styles.marketViewButton, marketMapVisible && styles.marketViewButtonActive]}
+              >
+                <Text style={[styles.marketViewText, marketMapVisible && styles.marketViewTextActive]}>
+                  {ru ? 'Карта' : language === 'en' ? 'Map' : tajik ? 'Харита' : 'Xarita'}
+                </Text>
+              </Pressable>
+            </View>
+            {marketMapVisible ? (
+              <View style={styles.marketMap}>
+                <MarketplaceMap
+                  loads={marketplaceLoads
+                    .flatMap((item) => item.originPoint ? [{
+                      id: item.id,
+                      title: `${item.from} → ${item.to}`,
+                      description: item.price,
+                      point: item.originPoint,
+                    }] : [])}
+                  onSelect={(id) => {
+                    const selected = marketplaceLoads.find((item) => item.id === id);
+                    if (selected) openMarketplaceLoad(selected);
+                  }}
+                />
+              </View>
+            ) : marketplaceLoads.map((item) => {
+              const booking = getDriverBooking(item.id);
+              const activeOffer = getDriverActiveOffer(item.id);
+              return (
+                <View key={item.id} style={styles.loadCard}>
+                  <Pressable onPress={() => openMarketplaceLoad(item)}>
+                    <Text style={styles.loadRoute}>{item.from} → {item.to}</Text>
+                    <RouteStops from={item.originPoint?.label} to={item.destinationPoint?.label} />
+                    <Text style={styles.loadDetails}>{item.cargo}</Text>
+                    <CapacityBar capacity={capacityOf(item)} language={language} />
+                    {!!item.details && <Text style={styles.loadDetails}>{item.details}</Text>}
+                  </Pressable>
+                  <View style={styles.loadFooter}>
+                    <Text style={styles.loadPrice}>{formatPriceText(item.price)}</Text>
+                    <Pressable
+                      disabled={submittingBookingLoadId === item.id}
+                      style={[
+                        styles.bookButton,
+                        (hasDriverPendingRequest(item.id) || submittingBookingLoadId === item.id) && styles.bookedButton,
+                      ]}
+                      onPress={() => {
+                        if (hasDriverPendingRequest(item.id)) {
+                          openMarketplaceLoad(item);
+                        } else {
+                          void requestBooking(item);
+                        }
+                      }}
+                    >
+                      <Text style={styles.bookButtonText}>
+                        {submittingBookingLoadId === item.id
+                          ? 'Yuborilmoqda…'
+                          : booking && booking.status !== 'rejected'
+                          ? 'Bron yuborilgan'
+                          : activeOffer ? 'Taklif yuborilgan' : 'Bron so‘rash'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                  <Pressable onPress={() => openMarketplaceLoad(item)}>
+                    <Text style={styles.detailLink}>Tafsilotlar va takliflar ›</Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+            {!marketMapVisible && marketplaceLoads.length === 0 && (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyText}>Qidiruv bo‘yicha yuk topilmadi</Text>
+              </View>
+            )}
+          </>
+        )}
+      </View>
+    </>
+  );
+}
