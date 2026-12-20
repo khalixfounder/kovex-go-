@@ -1,5 +1,6 @@
 import LocationField from '../../components/LocationField';
 import ProfileDocuments, { documentSummary } from '../../components/ProfileDocuments';
+import SosContacts from '../../components/SosContacts';
 import { formatPhone } from '../../shared/contact';
 import { formatTonnes } from '../../domain/loadCapacity';
 import { isRoleProfileComplete } from '../../domain/roleProfiles';
@@ -34,6 +35,7 @@ export function ProfileScreen() {
     fullName,
     city,
     phone,
+    phoneKey,
     profilePhoto,
     onTabChange,
     onSelectLanguage,
@@ -216,6 +218,7 @@ export function ProfileScreen() {
                 { key: 'account', icon: 'account-cog-outline', color: '#0B7A48', bg: '#F1F5F2', title: settingsCopy.account, sub: settingsCopy.accountDescription, onPress: () => setProfileSection('account') },
                 { key: 'requests', icon: 'clipboard-text-clock-outline', color: '#0B7A48', bg: '#F1F5F2', title: settingsCopy.requests, sub: settingsCopy.requestsDescription, onPress: () => setProfileSection('requests') },
                 { key: 'language', icon: 'translate', color: '#0B7A48', bg: '#F1F5F2', title: settingsCopy.language, sub: languageOptions.find((option) => option.value === language)?.label ?? languageSettingsTitle, onPress: () => setProfileSection('language') },
+                ...(role === 'driver' ? [{ key: 'sos', icon: 'shield-alert-outline', color: '#DC2626', bg: '#FDECEC', title: t('SOS kontaktlari', 'SOS-контакты', 'SOS contacts'), sub: t('Yaqinlaringiz va SOS tarixi', 'Близкие и история SOS', 'Your people and SOS history'), onPress: () => setProfileSection('sos') }] : []),
                 ...(role === 'driver' ? [{ key: 'expenses', icon: 'calculator-variant-outline', color: '#0B7A48', bg: '#F1F5F2', title: 'Safar xarajatlari', sub: 'Yo‘nalish va sarf hisobotlari', onPress: () => setScreen('expenses') }] : []),
               ].map((row, index, list) => (
                 <Pressable key={row.key} onPress={row.onPress} style={[ps.row, index === list.length - 1 && ps.rowLast]} accessibilityRole="button">
@@ -253,6 +256,9 @@ export function ProfileScreen() {
                   ))}
                 </View>
               </View>
+            )}
+            {profileSection === 'sos' && role === 'driver' && (
+              <SosContacts phoneKey={phoneKey} language={language} />
             )}
             {profileSection === 'documents' && role && (
               <ProfileDocuments role={role} language={language} documents={documents} onSave={saveDocuments} />

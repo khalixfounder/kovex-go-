@@ -9,9 +9,11 @@ import ContactCard from '../../components/ContactCard';
 import { roleLabel } from '../../shared/contact';
 import { useHome } from '../shared/HomeContext';
 import WalletSummary from '../../components/WalletSummary';
+import { useSos } from '../../components/useSos';
+import { colors } from '../../shared/theme';
 import { formatMoney, mainCurrency, summarize } from '../../domain/wallet';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 // Driver home: map with loads, go online, expenses and active trips.
 export function DriverHome() {
@@ -55,6 +57,8 @@ export function DriverHome() {
   // Delivered trips are finished: they live in the wallet, not among the active trips.
   const activeTripLoadIds = driverTripLoadIds.filter((loadId) =>
     driverTripRequests.find((request) => request.loadId === loadId)?.status !== 'delivered');
+  const sos = useSos(phoneKey);
+  const sosT = (uz: string, ru: string, en: string) => (language === 'ru' || language === 'tj' ? ru : language === 'en' ? en : uz);
   return (
     <>
       <View>
@@ -108,6 +112,21 @@ export function DriverHome() {
             onOpenWallet={() => onTabChange('wallet')}
             onOpenExpenses={() => setScreen('expenses')}
           />
+        )}
+
+        {sos.ready && sos.contacts.length === 0 && (
+          <Pressable
+            onPress={() => { setProfileSection('sos'); onTabChange('profile'); }}
+            style={nudge.card}
+            accessibilityRole="button"
+          >
+            <View style={nudge.icon}><MaterialCommunityIcons name="shield-alert-outline" size={22} color={colors.danger} /></View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={nudge.title}>{sosT('SOS uchun yaqinlaringizni qo‘shing', 'Добавьте близких для SOS', 'Add your people for SOS')}</Text>
+              <Text style={nudge.sub}>{sosT('Xavf bo‘lsa, ularga joylashuvingiz boradi', 'В беде им уйдёт ваше местоположение', 'In trouble, they get your location')}</Text>
+            </View>
+            <Text style={nudge.action}>{sosT('Qo‘shish', 'Добавить', 'Add')}</Text>
+          </Pressable>
         )}
 
         <View style={styles.sectionHeader}>
@@ -225,3 +244,11 @@ export function DriverHome() {
     </>
   );
 }
+
+const nudge = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 14, marginBottom: 10 },
+  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#FDECEC', alignItems: 'center', justifyContent: 'center' },
+  title: { color: colors.ink, fontSize: 15, fontWeight: '600' },
+  sub: { color: colors.ink2, fontSize: 13, marginTop: 2 },
+  action: { color: colors.brand, fontSize: 15, fontWeight: '700' },
+});

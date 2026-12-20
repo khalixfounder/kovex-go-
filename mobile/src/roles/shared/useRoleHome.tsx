@@ -46,7 +46,7 @@ export function useRoleHome(props: RoleHomeProps) {
   const ru = language === 'ru';
   const tajik = language === 'tj';
   const [screen, setScreen] = useState<'main' | 'create' | 'expenses'>('main');
-  const [profileSection, setProfileSection] = useState<'overview' | 'language' | 'account' | 'requests' | 'documents'>('overview');
+  const [profileSection, setProfileSection] = useState<'overview' | 'language' | 'account' | 'requests' | 'documents' | 'sos'>('overview');
   const { documents, save: saveDocuments } = useProfileDocuments(phone);
   const [profileName, setProfileName] = useState(fullName);
   const [profileCity, setProfileCity] = useState(city);
