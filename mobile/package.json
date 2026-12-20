@@ -25,6 +25,7 @@
     "@types/react": "~19.1.10",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~10.0.0",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.2"
   },
   "scripts": {
@@ -33,7 +34,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "tsx --test src/domain/*.test.ts"
   },
   "private": true
 }
