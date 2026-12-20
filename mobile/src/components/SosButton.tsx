@@ -15,7 +15,7 @@ import {
 } from '../domain/sos';
 import { openWhatsApp } from '../shared/contact';
 import { colors } from '../shared/theme';
-import { useSos } from './useSos';
+import { type SosPermission, sosLocationPermission, useSos } from './useSos';
 
 // The driver's red SOS button. It only fires after a 3-second hold, so a pocket
 // tap never calls anyone. Firing records the SOS at once and opens a sheet with
@@ -53,6 +53,11 @@ const COPY = {
   failed: { uz: 'Joylashuv aniqlanmadi', ru: 'Местоположение не определено', en: 'Location not found' },
   safe: { uz: 'Men xavfsizman', ru: 'Я в безопасности', en: 'I’m safe' },
   retry: { uz: 'Qayta urinish', ru: 'Повторить', en: 'Try again' },
+  settings: { uz: 'Sozlamalar', ru: 'Настройки', en: 'Settings' },
+  deniedWeb: { uz: 'Brauzer joylashuvni bloklagan. Manzil satridagi belgini bosib, joylashuvga ruxsat bering.', ru: 'Браузер блокирует геолокацию. Нажмите на значок в адресной строке и разрешите доступ к местоположению.', en: 'The browser blocks location. Tap the icon in the address bar and allow location.' },
+  deniedApp: { uz: 'Telefon sozlamalarida ilovaga joylashuvga ruxsat bering.', ru: 'Разрешите приложению доступ к местоположению в настройках телефона.', en: 'Allow location for the app in your phone settings.' },
+  prompt: { uz: 'Joylashuvga ruxsat so‘ralmoqda — «Ruxsat berish»ni bosing.', ru: 'Запрашивается доступ к местоположению — нажмите «Разрешить».', en: 'Location access is being requested — tap “Allow”.' },
+  unavailable: { uz: 'Qurilmada joylashuv xizmati o‘chiq bo‘lishi mumkin. Uni yoqib, «Qayta urinish»ni bosing.', ru: 'Возможно, на устройстве выключена служба геолокации. Включите её и нажмите «Повторить».', en: 'Location services may be off on this device. Turn them on and tap “Try again”.' },
   a11yHint: { uz: 'Bosib turing yoki ekran o‘quvchi menyusidan «SOS yuborish» ni tanlang', ru: 'Удерживайте или выберите «Отправить SOS» в меню экранного диктора', en: 'Hold, or choose “Send SOS” from the screen reader actions' },
   a11yAction: { uz: 'SOS yuborish', ru: 'Отправить SOS', en: 'Send SOS' },
   fired: { uz: 'SOS yoqildi', ru: 'SOS включён', en: 'SOS started' },
@@ -70,6 +75,7 @@ export default function SosButton({ me, language, trip, variant, onEditContacts,
   const [reason, setReason] = useState<SosReason>('emergency');
   const [position, setPosition] = useState<SosPosition | null>(null);
   const [locating, setLocating] = useState<Locating>('pending');
+  const [permission, setPermission] = useState<SosPermission>('unknown');
   const eventId = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,16 +96,26 @@ export default function SosButton({ me, language, trip, variant, onEditContacts,
     if (active.current) activeChange.current?.(false);
   }, []);
 
+  // The sheet says "not found" after 8 s so the driver is never left waiting,
+  // but the request keeps running for a minute: a permission answered late or
+  // a slow GPS still fills in the sheet and the SOS record.
   const findPosition = (id: string) => {
     setLocating('pending');
-    void locate().then((found) => {
+    void sosLocationPermission().then((state) => { if (eventId.current === id) setPermission(state); });
+    const giveUp = setTimeout(() => {
+      if (eventId.current === id) setLocating((current) => (current === 'pending' ? 'failed' : current));
+    }, 8000);
+    void locate(60000).then((found) => {
+      clearTimeout(giveUp);
       if (eventId.current !== id) return;
       if (found) {
         setPosition(found);
         setLocating('found');
+        setPermission('granted');
         updateEvent(id, { position: found });
       } else {
         setLocating((current) => (current === 'found' ? current : 'failed'));
+        void sosLocationPermission().then((state) => { if (eventId.current === id) setPermission(state); });
       }
     });
   };
@@ -339,6 +355,20 @@ export default function SosButton({ me, language, trip, variant, onEditContacts,
                 </Pressable>
               )}
             </View>
+            {locating !== 'found' && (permission === 'prompt' || locating === 'failed') && (
+              <View style={s.fix}>
+                <Text style={s.fixText}>
+                  {permission === 'denied'
+                    ? (Platform.OS === 'web' ? COPY.deniedWeb[lang] : COPY.deniedApp[lang])
+                    : permission === 'prompt' ? COPY.prompt[lang] : COPY.unavailable[lang]}
+                </Text>
+                {permission === 'denied' && Platform.OS !== 'web' && (
+                  <Pressable onPress={() => { void Linking.openSettings(); }} style={s.retry} accessibilityRole="button">
+                    <Text style={s.retryText}>{COPY.settings[lang]}</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
 
             <Pressable onPress={closeSheet} style={s.safe} accessibilityRole="button">
               <Text style={s.safeText}>{COPY.safe[lang]}</Text>
@@ -386,6 +416,8 @@ const s = StyleSheet.create({
   person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   personName: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '600' },
   retry: { borderRadius: 999, borderWidth: 1, borderColor: colors.lineStrong, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#FFFFFF' },
+  fix: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -4, paddingHorizontal: 4 },
+  fixText: { flex: 1, color: colors.ink2, fontSize: 13, lineHeight: 18 },
   retryText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   whats: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.lineStrong, paddingHorizontal: 12, paddingVertical: 8, maxWidth: '100%' },
   whatsText: { color: colors.ink, fontSize: 14, fontWeight: '600', flexShrink: 1 },

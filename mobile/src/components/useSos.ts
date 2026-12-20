@@ -77,7 +77,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
  * Order: a fix from the last minute, then a live fix (up to 6 s), then the last
  * known fix of any age — an old position beats "location unknown".
  */
-export function locateForSos(): Promise<SosPosition | null> {
+export function locateForSos(timeoutMs = LOCATE_TIMEOUT_MS): Promise<SosPosition | null> {
   if (Platform.OS === 'web') {
     const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
     if (!geo) return Promise.resolve(null);
@@ -89,8 +89,8 @@ export function locateForSos(): Promise<SosPosition | null> {
       );
     });
     return withTimeout((async () => (
-      (await ask({ maximumAge: 60000, timeout: 6000 })) ?? (await ask({ maximumAge: Infinity, timeout: 1500 }))
-    ))(), LOCATE_TIMEOUT_MS);
+      (await ask({ maximumAge: 60000, timeout: Math.max(6000, timeoutMs - 2000) })) ?? (await ask({ maximumAge: Infinity, timeout: 1500 }))
+    ))(), timeoutMs);
   }
   const toPosition = (fix: Location.LocationObject | null): SosPosition | null =>
     fix ? { latitude: fix.coords.latitude, longitude: fix.coords.longitude, accuracy: fix.coords.accuracy ?? null } : null;
@@ -102,7 +102,39 @@ export function locateForSos(): Promise<SosPosition | null> {
     const live = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 6000);
     if (live) return toPosition(live);
     return toPosition(await Location.getLastKnownPositionAsync().catch(() => null));
-  })(), LOCATE_TIMEOUT_MS);
+  })(), timeoutMs);
+}
+
+export type SosPermission = 'granted' | 'prompt' | 'denied' | 'unknown';
+
+/** Whether the app may read the location, without asking. */
+export async function sosLocationPermission(): Promise<SosPermission> {
+  try {
+    if (Platform.OS === 'web') {
+      const query = typeof navigator !== 'undefined' ? navigator.permissions?.query : undefined;
+      if (!query) return 'unknown';
+      const result = await navigator.permissions.query({ name: 'geolocation' });
+      return result.state === 'granted' || result.state === 'denied' ? result.state : 'prompt';
+    }
+    const result = await Location.getForegroundPermissionsAsync();
+    if (result.status === 'granted') return 'granted';
+    if (result.status === 'denied' && !result.canAskAgain) return 'denied';
+    return result.status === 'denied' ? 'denied' : 'prompt';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Asks for location access ahead of time (when the first SOS contact is saved),
+ * so the permission question never appears for the first time in an emergency.
+ */
+export function primeSosLocation() {
+  if (Platform.OS === 'web') {
+    navigator.geolocation?.getCurrentPosition(() => undefined, () => undefined, { maximumAge: Infinity, timeout: 30000 });
+    return;
+  }
+  void Location.requestForegroundPermissionsAsync().catch(() => undefined);
 }
 
 export function useSos(phoneKey: string) {

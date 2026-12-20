@@ -5,7 +5,7 @@ import { type AddContactError, MAX_SOS_CONTACTS, mapsLink, sosLang, sosReasonLab
 import { formatPhone } from '../shared/contact';
 import { styles } from '../shared/styles';
 import { colors } from '../shared/theme';
-import { useSos } from './useSos';
+import { primeSosLocation, useSos } from './useSos';
 
 // Profile → "SOS kontaktlari": up to three people who get the driver's location
 // when SOS is pressed, and the list of past SOS events.
@@ -34,6 +34,8 @@ export default function SosContacts({ phoneKey, language }: { phoneKey: string; 
   const submit = () => {
     const result = addContact({ name, phone });
     if (!result.ok) { setError(result.error); return; }
+    // Ask for location now, not for the first time in an emergency.
+    if (contacts.length === 0) primeSosLocation();
     setError(null);
     setName('');
     setPhone('');
