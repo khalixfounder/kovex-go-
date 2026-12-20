@@ -1,5 +1,6 @@
 import IncomingOrder from '../../components/IncomingOrder';
 import NavigatorScreen from '../../components/NavigatorScreen';
+import SosButton from '../../components/SosButton';
 import { formatTonnes } from '../../domain/loadCapacity';
 import { formatPriceText } from '../../utils/numberFormatting';
 import { useHome } from '../shared/HomeContext';
@@ -36,7 +37,12 @@ export function DriverOverlays() {
     incomingOrder,
     skipOrder,
     acceptOrder,
+    activeTab,
+    screen,
+    onTabChange,
+    setProfileSection,
   } = useHome();
+  const openSosContacts = () => { setNavigatorOpen(false); setProfileSection('sos'); onTabChange('profile'); };
   return (
     <>
       {role === 'driver' && (
@@ -57,6 +63,15 @@ export function DriverOverlays() {
           onSkip={skipOrder}
         />
       )}
+      {role === 'driver' && !navigatorOpen && activeTab === 'home' && screen === 'main' && !incomingOrder && (
+        <SosButton
+          variant="floating"
+          me={{ phone: phoneKey, name: fullName }}
+          language={language}
+          trip={activeTrip && activeTripBooking ? { id: activeTripBooking.id, route: activeTripBooking.route } : undefined}
+          onEditContacts={openSosContacts}
+        />
+      )}
       {role === 'driver' && navigatorOpen && activeTrip && activeTripBooking && (
         <NavigatorScreen
           trip={{
@@ -74,6 +89,7 @@ export function DriverOverlays() {
           stage={activeTrip.stage}
           language={language}
           me={{ phone: phoneKey, name: fullName }}
+          onEditContacts={openSosContacts}
           fallbackStart={homeLocation}
           onStage={(stage, proof) => {
             void saveStageProof(activeTrip.bookingId, proof);

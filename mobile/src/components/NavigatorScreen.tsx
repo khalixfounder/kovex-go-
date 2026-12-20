@@ -1,3 +1,4 @@
+import SosButton from './SosButton';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +42,8 @@ type Props = {
   onStage: (stage: number, proof: StageProof) => void;
   onClose: () => void;
   me?: { phone: string; name: string };
+  /** Opens the SOS contacts in Profile; the navigator closes first. */
+  onEditContacts?: () => void;
 };
 
 const copy = {
@@ -82,7 +85,7 @@ const copy = {
 
 const TASHKENT: Coord = { latitude: 41.3111, longitude: 69.2797 };
 
-export default function NavigatorScreen({ trip, stage, language, fallbackStart, onStage, onClose, me }: Props) {
+export default function NavigatorScreen({ trip, stage, language, fallbackStart, onStage, onClose, me, onEditContacts }: Props) {
   const lang: Lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
   const [gps, setGps] = useState<Coord | null>(null);
   const [demoPos, setDemoPos] = useState<Coord | null>(null);
@@ -346,6 +349,17 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#0B7A48" />
               </Pressable>
             )}
+            {me && trip && (
+              <View style={styles.sosSlot}>
+                <SosButton
+                  variant="round"
+                  me={me}
+                  language={language}
+                  trip={{ id: trip.id, route: `${trip.from} → ${trip.to}` }}
+                  onEditContacts={onEditContacts ?? onClose}
+                />
+              </View>
+            )}
           </View>
         )}
 
@@ -502,6 +516,7 @@ const styles = StyleSheet.create({
   thenBox: { alignItems: 'center', gap: 2, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)' },
   thenText: { color: 'rgba(255,255,255,0.8)', fontSize: 10, fontWeight: '600' },
   sideButtons: { position: 'absolute', right: 14, top: Platform.OS === 'web' ? 120 : 160, zIndex: 1500, gap: 10 },
+  sosSlot: { marginTop: 8 },
   roundButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', ...smallShadow },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1500, gap: 14, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 26, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF', ...shadow },
   panelDone: { top: 0, justifyContent: 'center', borderRadius: 0 },
