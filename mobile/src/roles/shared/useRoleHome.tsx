@@ -1064,6 +1064,16 @@ export function useRoleHome(props: RoleHomeProps) {
   const [online, setOnline] = useState(false);
   const [skippedOrders, setSkippedOrders] = useState<string[]>([]);
   const [orderReady, setOrderReady] = useState(false);
+  // SOS beats new orders: no order card may appear while the driver holds SOS or
+  // the SOS sheet is open, and the card's own SOS button pauses orders for a
+  // minute so the big SOS button on home is free to hold.
+  const [sosBusy, setSosBusy] = useState(false);
+  const [sosPaused, setSosPaused] = useState(false);
+  useEffect(() => {
+    if (!sosPaused || sosBusy) return undefined;
+    const timer = setTimeout(() => setSosPaused(false), 60000);
+    return () => clearTimeout(timer);
+  }, [sosPaused, sosBusy]);
   const [activeTrip, setActiveTrip] = useState<{ bookingId: string; stage: number } | null>(null);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
   useEffect(() => {
@@ -1148,7 +1158,7 @@ export function useRoleHome(props: RoleHomeProps) {
       .catch((error: unknown) => console.error('Could not save active trip:', error));
   };
   const activeTripBooking = activeTrip ? bookingRequests.find((request) => request.id === activeTrip.bookingId) : undefined;
-  const incomingOrder = role === 'driver' && online && orderReady && screen === 'main' && !navigatorOpen && !activeTrip
+  const incomingOrder = role === 'driver' && online && orderReady && !sosBusy && !sosPaused && screen === 'main' && !navigatorOpen && !activeTrip
     ? marketplaceLoads.find((load) => !skippedOrders.includes(load.id) && !getDriverBooking(load.id) && !getDriverActiveOffer(load.id))
     : undefined;
   // A new order card shows a couple of seconds after going online or skipping one.
@@ -1435,6 +1445,10 @@ export function useRoleHome(props: RoleHomeProps) {
     activeTripBooking,
     incomingOrder,
     skipOrder,
+    sosBusy,
+    setSosBusy,
+    sosPaused,
+    setSosPaused,
     acceptOrder,
     openNavigatorFor,
     walletEntries,

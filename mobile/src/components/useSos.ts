@@ -72,25 +72,36 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
   });
 }
 
-/** The freshest position available, or null after 8 seconds. Never throws. */
+/**
+ * The freshest position available, or null after 8 seconds. Never throws.
+ * Order: a fix from the last minute, then a live fix (up to 6 s), then the last
+ * known fix of any age — an old position beats "location unknown".
+ */
 export function locateForSos(): Promise<SosPosition | null> {
   if (Platform.OS === 'web') {
     const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
     if (!geo) return Promise.resolve(null);
-    return withTimeout(new Promise<SosPosition | null>((resolve) => {
+    const ask = (options: PositionOptions) => new Promise<SosPosition | null>((resolve) => {
       geo.getCurrentPosition(
         (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy ?? null }),
         () => resolve(null),
-        { maximumAge: 60000, timeout: LOCATE_TIMEOUT_MS },
+        options,
       );
-    }), LOCATE_TIMEOUT_MS);
+    });
+    return withTimeout((async () => (
+      (await ask({ maximumAge: 60000, timeout: 6000 })) ?? (await ask({ maximumAge: Infinity, timeout: 1500 }))
+    ))(), LOCATE_TIMEOUT_MS);
   }
+  const toPosition = (fix: Location.LocationObject | null): SosPosition | null =>
+    fix ? { latitude: fix.coords.latitude, longitude: fix.coords.longitude, accuracy: fix.coords.accuracy ?? null } : null;
   return withTimeout((async () => {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted') return null;
-    const fix = (await Location.getLastKnownPositionAsync({ maxAge: 60000 }))
-      ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
-    return { latitude: fix.coords.latitude, longitude: fix.coords.longitude, accuracy: fix.coords.accuracy ?? null };
+    const recent = await Location.getLastKnownPositionAsync({ maxAge: 60000 }).catch(() => null);
+    if (recent) return toPosition(recent);
+    const live = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 6000);
+    if (live) return toPosition(live);
+    return toPosition(await Location.getLastKnownPositionAsync().catch(() => null));
   })(), LOCATE_TIMEOUT_MS);
 }
 

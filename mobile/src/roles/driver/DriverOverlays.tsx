@@ -41,6 +41,9 @@ export function DriverOverlays() {
     screen,
     onTabChange,
     setProfileSection,
+    sosPaused,
+    setSosBusy,
+    setSosPaused,
   } = useHome();
   const openSosContacts = () => { setNavigatorOpen(false); setProfileSection('sos'); onTabChange('profile'); };
   return (
@@ -61,6 +64,7 @@ export function DriverOverlays() {
           language={language}
           onAccept={(id) => { void acceptOrder(id); }}
           onSkip={skipOrder}
+          onSos={() => setSosPaused(true)}
         />
       )}
       {role === 'driver' && !navigatorOpen && activeTab === 'home' && screen === 'main' && !incomingOrder && (
@@ -70,6 +74,9 @@ export function DriverOverlays() {
           language={language}
           trip={activeTrip && activeTripBooking ? { id: activeTripBooking.id, route: activeTripBooking.route } : undefined}
           onEditContacts={openSosContacts}
+          onActiveChange={setSosBusy}
+          onSheetClosed={() => setSosPaused(false)}
+          showHint={sosPaused}
         />
       )}
       {role === 'driver' && navigatorOpen && activeTrip && activeTripBooking && (

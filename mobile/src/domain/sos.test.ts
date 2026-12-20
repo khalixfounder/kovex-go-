@@ -18,6 +18,13 @@ test('normalizePhone', () => {
   assert.equal(normalizePhone('+998 90 123 45 67'), '998901234567');
   assert.equal(normalizePhone('998901234567'), '998901234567');
   assert.equal(normalizePhone('+7 701 123 4567'), '77011234567');
+  assert.equal(normalizePhone('8 701 123 45 67'), '77011234567');
+  assert.equal(normalizePhone('8 90 123 45 67'), '998901234567');
+  assert.equal(normalizePhone('0 90 123 45 67'), '998901234567');
+  assert.equal(normalizePhone('00998901234567'), '998901234567');
+  assert.equal(normalizePhone('+998 90 123 45 6'), null);
+  assert.equal(normalizePhone('+7 701 123 456'), null);
+  assert.equal(normalizePhone('0123456789012'), null);
   assert.equal(normalizePhone('12345'), null);
   assert.equal(normalizePhone(''), null);
 });

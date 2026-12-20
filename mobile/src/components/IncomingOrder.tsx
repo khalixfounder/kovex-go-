@@ -28,6 +28,8 @@ type Props = {
   seconds?: number;
   onAccept: (id: string) => void;
   onSkip: (id: string) => void;
+  /** Closes the card so the driver can reach the SOS button. Calls no one. */
+  onSos?: () => void;
 };
 
 const copy = {
@@ -43,7 +45,7 @@ const copy = {
 
 const km = (value: number) => (value < 10 ? value.toFixed(1) : Math.round(value).toLocaleString('ru-RU')) + ' km';
 
-export default function IncomingOrder({ order, driverPosition, language, seconds = 30, onAccept, onSkip }: Props) {
+export default function IncomingOrder({ order, driverPosition, language, seconds = 30, onAccept, onSkip, onSos }: Props) {
   const lang: Lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
   const [left, setLeft] = useState(seconds);
   const [accepted, setAccepted] = useState(false);
@@ -78,7 +80,14 @@ export default function IncomingOrder({ order, driverPosition, language, seconds
               <View style={styles.pulse}><View style={styles.pulseDot} /></View>
               <Text style={styles.title}>{copy.title[lang]}</Text>
             </View>
-            <Text style={[styles.seconds, left <= 10 && styles.secondsUrgent]}>{left}s</Text>
+            <View style={styles.headerRight}>
+              {onSos && (
+                <Pressable onPress={onSos} style={styles.sos} accessibilityRole="button" accessibilityLabel="SOS" hitSlop={8}>
+                  <Text style={styles.sosText}>SOS</Text>
+                </Pressable>
+              )}
+              <Text style={[styles.seconds, left <= 10 && styles.secondsUrgent]}>{left}s</Text>
+            </View>
           </View>
 
           <Text style={styles.price}>{order.price}</Text>
@@ -151,6 +160,9 @@ const styles = StyleSheet.create({
   pulseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#0B7A48' },
   title: { color: '#15211A', fontSize: 17, fontWeight: '700' },
   seconds: { minWidth: 48, textAlign: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', backgroundColor: '#F1F5F2', color: '#15211A', fontSize: 14, fontWeight: '700' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sos: { backgroundColor: '#DC2626', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  sosText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800', letterSpacing: 0.4 },
   secondsUrgent: { backgroundColor: '#F1F5F2', color: '#15211A' },
   price: { color: '#15211A', fontSize: 34, fontWeight: '700', letterSpacing: -1 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },

@@ -56,10 +56,20 @@ export function sosLang(language: string): SosLang {
   return 'uz';
 }
 
-/** Digits with the country code, or null when it cannot be a phone number. */
+/**
+ * Digits with the country code, or null when it cannot be a phone number.
+ * Accepts the local forms drivers type: "90 123 45 67", "8 90 123 45 67" and
+ * "0 90…" (Uzbekistan), "8 701…" (Kazakhstan/Russia) and an "00" prefix.
+ */
 export function normalizePhone(input: string): string | null {
-  const digits = (input ?? '').replace(/\D/g, '');
+  let digits = (input ?? '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
   if (digits.length === 9) return `998${digits}`;
+  if (digits.length === 10 && (digits.startsWith('8') || digits.startsWith('0'))) return `998${digits.slice(1)}`;
+  if (digits.length === 11 && digits.startsWith('8')) return `7${digits.slice(1)}`;
+  if (digits.startsWith('0')) return null;
+  if (digits.startsWith('998')) return digits.length === 12 ? digits : null;
+  if (digits.startsWith('7')) return digits.length === 11 ? digits : null;
   if (digits.length >= 10 && digits.length <= 15) return digits;
   return null;
 }

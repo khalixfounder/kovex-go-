@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import {
   EMERGENCY_NUMBERS,
@@ -27,6 +27,12 @@ type Props = {
   trip?: { id: string; route: string };
   variant: 'floating' | 'round';
   onEditContacts: () => void;
+  /** True from the start of a hold until the hold is let go early or the sheet closes. */
+  onActiveChange?: (active: boolean) => void;
+  /** Called when the driver closes the sheet. */
+  onSheetClosed?: () => void;
+  /** Keep the "hold for 3 seconds" hint showing (after the order card's SOS). */
+  showHint?: boolean;
 };
 
 type Locating = 'pending' | 'found' | 'failed';
@@ -46,10 +52,15 @@ const COPY = {
   locating: { uz: 'Joylashuv aniqlanmoqda…', ru: 'Определяем местоположение…', en: 'Finding your location…' },
   failed: { uz: 'Joylashuv aniqlanmadi', ru: 'Местоположение не определено', en: 'Location not found' },
   safe: { uz: 'Men xavfsizman', ru: 'Я в безопасности', en: 'I’m safe' },
+  retry: { uz: 'Qayta urinish', ru: 'Повторить', en: 'Try again' },
+  a11yHint: { uz: 'Bosib turing yoki ekran o‘quvchi menyusidan «SOS yuborish» ni tanlang', ru: 'Удерживайте или выберите «Отправить SOS» в меню экранного диктора', en: 'Hold, or choose “Send SOS” from the screen reader actions' },
+  a11yAction: { uz: 'SOS yuborish', ru: 'Отправить SOS', en: 'Send SOS' },
+  fired: { uz: 'SOS yoqildi', ru: 'SOS включён', en: 'SOS started' },
+  noDialer: { uz: 'Qo‘ng‘iroq qilib bo‘lmadi. Boshqa telefondan {n} ga qo‘ng‘iroq qiling.', ru: 'Не удалось позвонить. Позвоните на {n} с другого телефона.', en: 'Could not place the call. Call {n} from another phone.' },
   driver: { uz: 'Haydovchi', ru: 'Водитель', en: 'Driver' },
 };
 
-export default function SosButton({ me, language, trip, variant, onEditContacts }: Props) {
+export default function SosButton({ me, language, trip, variant, onEditContacts, onActiveChange, onSheetClosed, showHint: keepHint }: Props) {
   const lang = sosLang(language);
   const { contacts, record, updateEvent, locate } = useSos(me.phone);
   const [progress, setProgress] = useState(0);
@@ -63,11 +74,35 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const justFired = useRef(false);
+  const active = useRef(false);
+  const activeChange = useRef(onActiveChange);
+  activeChange.current = onActiveChange;
+
+  const setActive = (value: boolean) => {
+    if (active.current === value) return;
+    active.current = value;
+    activeChange.current?.(value);
+  };
 
   useEffect(() => () => {
     if (timer.current) clearInterval(timer.current);
     if (hintTimer.current) clearTimeout(hintTimer.current);
+    if (active.current) activeChange.current?.(false);
   }, []);
+
+  const findPosition = (id: string) => {
+    setLocating('pending');
+    void locate().then((found) => {
+      if (eventId.current !== id) return;
+      if (found) {
+        setPosition(found);
+        setLocating('found');
+        updateEvent(id, { position: found });
+      } else {
+        setLocating((current) => (current === 'found' ? current : 'failed'));
+      }
+    });
+  };
 
   const fire = () => {
     const event = record({ reason: 'emergency', position: null, tripId: trip?.id, tripRoute: trip?.route });
@@ -75,24 +110,23 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
     setEventAt(new Date(event.at));
     setReason('emergency');
     setPosition(null);
-    setLocating('pending');
+    setActive(true);
     setOpen(true);
-    void locate().then((found) => {
-      if (eventId.current !== event.id) return;
-      if (found) {
-        setPosition(found);
-        setLocating('found');
-        updateEvent(event.id, { position: found });
-      } else {
-        setLocating('failed');
-      }
-    });
+    AccessibilityInfo.announceForAccessibility(COPY.fired[lang]);
+    findPosition(event.id);
+  };
+
+  const closeSheet = () => {
+    setOpen(false);
+    setActive(false);
+    onSheetClosed?.();
   };
 
   const startHold = () => {
     if (timer.current) return;
     justFired.current = false;
     setHint(false);
+    setActive(true);
     const started = Date.now();
     timer.current = setInterval(() => {
       const value = Math.min(1, (Date.now() - started) / SOS_HOLD_MS);
@@ -119,6 +153,7 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
     clearInterval(timer.current);
     timer.current = null;
     setProgress(0);
+    setActive(false);
     showHint();
   };
 
@@ -144,10 +179,20 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
     at: eventAt,
   });
 
-  const call = (number: string) => { void Linking.openURL(`tel:${number}`); };
-  const sendSms = () => {
+  const call = (number: string) => {
+    Linking.openURL(`tel:${number}`).catch(() => {
+      Alert.alert('SOS', COPY.noDialer[lang].replace('{n}', number));
+    });
+  };
+  const sendSms = (phones: string[]) => {
     const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
-    void Linking.openURL(smsUrl(contacts.map((c) => c.phone), message(), platform));
+    void Linking.openURL(smsUrl(phones, message(), platform)).catch(() => undefined);
+  };
+  // Close the sheet first and open the contacts once it is gone, so two native
+  // modals (sheet and navigator) are never dismissed in the same moment.
+  const editContacts = () => {
+    closeSheet();
+    setTimeout(onEditContacts, 450);
   };
 
   const size = variant === 'floating' ? 64 : 48;
@@ -160,7 +205,7 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
   return (
     <>
       <View style={variant === 'floating' ? s.floatingWrap : s.roundWrap} pointerEvents="box-none">
-        {hint && (
+        {(hint || (keepHint && !holding)) && (
           <View style={s.hint} pointerEvents="none">
             <Text style={s.hintText}>{COPY.hint[lang]}</Text>
           </View>
@@ -171,6 +216,11 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
           onPress={tapped}
           accessibilityRole="button"
           accessibilityLabel={COPY.label[lang]}
+          accessibilityHint={COPY.a11yHint[lang]}
+          accessibilityActions={[{ name: 'longpress', label: COPY.a11yAction[lang] }, { name: 'sos', label: COPY.a11yAction[lang] }]}
+          onAccessibilityAction={(e) => {
+            if (e.nativeEvent.actionName === 'longpress' || e.nativeEvent.actionName === 'sos') fire();
+          }}
           style={[s.button, { width: size, height: size, borderRadius: size / 2 }, holding && s.buttonHolding]}
         >
           <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -192,7 +242,7 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
         </Pressable>
       </View>
 
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType="slide" onRequestClose={closeSheet}>
         <View style={s.sheet}>
           <View style={s.header}>
             <MaterialCommunityIcons name="alarm-light-outline" size={30} color="#FFFFFF" />
@@ -219,28 +269,37 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
 
             {contacts.length > 0 ? (
               <>
-                <Pressable onPress={sendSms} style={s.message} accessibilityRole="button">
+                <Pressable onPress={() => sendSms(contacts.map((c) => c.phone))} style={s.message} accessibilityRole="button">
                   <MaterialCommunityIcons name="message-alert-outline" size={22} color="#FFFFFF" />
                   <Text style={s.messageText}>{COPY.message[lang]}</Text>
                 </Pressable>
-                <View style={s.whatsRow}>
-                  {contacts.map((contact) => (
+                {contacts.map((contact) => (
+                  <View key={contact.phone} style={s.person}>
+                    <Text style={s.personName} numberOfLines={1}>{contact.name}</Text>
                     <Pressable
-                      key={contact.phone}
+                      onPress={() => sendSms([contact.phone])}
+                      style={s.whats}
+                      accessibilityRole="button"
+                      accessibilityLabel={`SMS: ${contact.name}`}
+                    >
+                      <MaterialCommunityIcons name="message-text-outline" size={18} color={colors.brand} />
+                      <Text style={s.whatsText}>SMS</Text>
+                    </Pressable>
+                    <Pressable
                       onPress={() => openWhatsApp(contact.phone, message())}
                       style={s.whats}
                       accessibilityRole="button"
                       accessibilityLabel={`WhatsApp: ${contact.name}`}
                     >
                       <MaterialCommunityIcons name="whatsapp" size={18} color={colors.brand} />
-                      <Text style={s.whatsText} numberOfLines={1}>{contact.name}</Text>
+                      <Text style={s.whatsText}>WhatsApp</Text>
                     </Pressable>
-                  ))}
-                </View>
+                  </View>
+                ))}
               </>
             ) : (
               <>
-                <Pressable onPress={() => { setOpen(false); onEditContacts(); }} style={s.addPeople} accessibilityRole="button">
+                <Pressable onPress={editContacts} style={s.addPeople} accessibilityRole="button">
                   <MaterialCommunityIcons name="account-plus-outline" size={22} color={colors.brand} />
                   <Text style={s.addPeopleText}>{COPY.addPeople[lang]}</Text>
                 </Pressable>
@@ -274,9 +333,14 @@ export default function SosButton({ me, language, trip, variant, onEditContacts 
                   ? `${COPY.where[lang]}: ${position.latitude.toFixed(2)}, ${position.longitude.toFixed(2)}${position.accuracy != null ? ` (±${Math.round(position.accuracy)} m)` : ''}`
                   : locating === 'failed' ? COPY.failed[lang] : COPY.locating[lang]}
               </Text>
+              {locating === 'failed' && eventId.current && (
+                <Pressable onPress={() => findPosition(eventId.current!)} style={s.retry} accessibilityRole="button">
+                  <Text style={s.retryText}>{COPY.retry[lang]}</Text>
+                </Pressable>
+              )}
             </View>
 
-            <Pressable onPress={() => setOpen(false)} style={s.safe} accessibilityRole="button">
+            <Pressable onPress={closeSheet} style={s.safe} accessibilityRole="button">
               <Text style={s.safeText}>{COPY.safe[lang]}</Text>
             </Pressable>
           </ScrollView>
@@ -319,7 +383,10 @@ const s = StyleSheet.create({
   callSmallText: { color: '#991B1B', fontSize: 15, fontWeight: '700' },
   message: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.brand, borderRadius: 16, minHeight: 60, marginTop: 6 },
   messageText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  whatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  personName: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '600' },
+  retry: { borderRadius: 999, borderWidth: 1, borderColor: colors.lineStrong, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#FFFFFF' },
+  retryText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   whats: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.lineStrong, paddingHorizontal: 12, paddingVertical: 8, maxWidth: '100%' },
   whatsText: { color: colors.ink, fontSize: 14, fontWeight: '600', flexShrink: 1 },
   addPeople: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 16, minHeight: 60, marginTop: 6, borderWidth: 1.5, borderColor: colors.brand, backgroundColor: colors.brandSoft },
