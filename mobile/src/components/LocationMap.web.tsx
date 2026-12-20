@@ -38,7 +38,7 @@ function addLocationMarker(
   map: LeafletMap,
   point: LocationPoint,
   focusOn: (point: LatLng, zoom: number) => void,
-  color = '#111111',
+  color = '#15211A',
 ) {
   const detailed = hasDetailedLabel(point);
   const marker = leaflet.marker([point.latitude, point.longitude], { title: point.label, alt: point.label, icon: pinIcon(leaflet, color) })
@@ -94,12 +94,12 @@ export default function LocationMap({ origin, destination }: Props) {
         if (origin) {
           const point: LatLng = [origin.latitude, origin.longitude];
           points.push(point);
-          addLocationMarker(leaflet, map, origin, focusOn, '#15803D');
+          addLocationMarker(leaflet, map, origin, focusOn, '#0B7A48');
         }
         if (destination) {
           const point: LatLng = [destination.latitude, destination.longitude];
           points.push(point);
-          addLocationMarker(leaflet, map, destination, focusOn, '#111111');
+          addLocationMarker(leaflet, map, destination, focusOn, '#15211A');
         }
         if (origin && destination) {
           try {
@@ -109,7 +109,7 @@ export default function LocationMap({ origin, destination }: Props) {
             });
             if (!active) return;
             const roadPoints: LatLng[] = route.coordinates.map(({ latitude, longitude }) => [latitude, longitude]);
-            leaflet.polyline(roadPoints, { color: '#111111', weight: 4 }).addTo(map);
+            leaflet.polyline(roadPoints, { color: '#15211A', weight: 4 }).addTo(map);
             map.fitBounds(roadPoints, { padding: [36, 36] });
             setRouteError('');
           } catch (error) {
@@ -141,11 +141,11 @@ export default function LocationMap({ origin, destination }: Props) {
   }, [destination?.label, destination?.latitude, destination?.longitude, id, origin?.label, origin?.latitude, origin?.longitude, routeKey]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#EBEBEB' }}>
+    <View style={{ flex: 1, backgroundColor: '#E3EAE5' }}>
       <View nativeID={id} style={{ flex: 1, minHeight: 180 }} />
       {(loading || !!mapError || !!routeError) && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: mapError || routeError ? '#DC2626' : '#6B6B6B', fontWeight: '700' }}>
+          <Text style={{ color: mapError || routeError ? '#DC2626' : '#5D6A62', fontWeight: '700' }}>
             {mapError || routeError || 'Xarita yuklanmoqda…'}
           </Text>
         </View>

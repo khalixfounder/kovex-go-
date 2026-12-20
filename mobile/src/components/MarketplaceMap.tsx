@@ -71,5 +71,5 @@ export default function MarketplaceMap({ loads, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, minHeight: 280, backgroundColor: '#EBEBEB' },
+  container: { flex: 1, minHeight: 280, backgroundColor: '#E3EAE5' },
 });

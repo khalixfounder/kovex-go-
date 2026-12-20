@@ -177,7 +177,7 @@ export default function DriverExpenseTracker({
 
       {trips.length === 0 ? (
         <View style={styles.emptyCard}>
-          <MaterialCommunityIcons name="truck-fast-outline" size={30} color="#A3A3A3" />
+          <MaterialCommunityIcons name="truck-fast-outline" size={30} color="#97A39C" />
           <Text style={styles.emptyTitle}>Hisoblash uchun safar topilmadi</Text>
           <Text style={styles.emptyText}>Avval yukdan zakaz so‘rovi yuboring yoki tasdiqlangan reysni oching.</Text>
         </View>
@@ -199,7 +199,7 @@ export default function DriverExpenseTracker({
                   <MaterialCommunityIcons
                     name={candidate.id === selectedTripId ? 'check-circle' : 'circle-outline'}
                     size={21}
-                    color={candidate.id === selectedTripId ? '#2563EB' : '#A3A3A3'}
+                    color={candidate.id === selectedTripId ? '#0B7A48' : '#97A39C'}
                   />
                 </Pressable>
               ))}
@@ -210,7 +210,7 @@ export default function DriverExpenseTracker({
             <>
               <View style={styles.routeCard}>
                 <View style={styles.routeIcon}>
-                  <MaterialCommunityIcons name="map-marker-path" size={22} color="#2563EB" />
+                  <MaterialCommunityIcons name="map-marker-path" size={22} color="#0B7A48" />
                 </View>
                 <View style={styles.routeText}>
                   <Text style={styles.routeEyebrow}>Tanlangan zakaz</Text>
@@ -227,16 +227,16 @@ export default function DriverExpenseTracker({
                   <Text style={styles.totalEyebrow}>Shu safar jami sarfi</Text>
                   <Text style={styles.totalValue}>{formatAmount(tripTotal)} {currency}</Text>
                 </View>
-                <MaterialCommunityIcons name="chart-donut" size={32} color="#2563EB" />
+                <MaterialCommunityIcons name="chart-donut" size={32} color="#0B7A48" />
               </View>
 
               <View style={styles.addCard}>
                 <Text style={styles.sectionTitle}>Xarajat qo‘shish</Text>
                 <View style={styles.addRow}>
                   <Pressable onPress={() => setCategoryPickerOpen(true)} style={styles.categoryButton}>
-                    <MaterialCommunityIcons name={selectedCategory.icon} size={19} color="#2563EB" />
+                    <MaterialCommunityIcons name={selectedCategory.icon} size={19} color="#0B7A48" />
                     <Text style={styles.categoryButtonText}>{selectedCategory.label}</Text>
-                    <MaterialCommunityIcons name="chevron-down" size={18} color="#6B6B6B" />
+                    <MaterialCommunityIcons name="chevron-down" size={18} color="#5D6A62" />
                   </Pressable>
                   <TextInput
                     value={formatNumberWithSpaces(amount)}
@@ -310,7 +310,7 @@ export default function DriverExpenseTracker({
                 return (
                   <View key={entry.id} style={styles.entryCard}>
                     <View style={styles.entryIcon}>
-                      <MaterialCommunityIcons name={entryCategory.icon} size={19} color="#2563EB" />
+                      <MaterialCommunityIcons name={entryCategory.icon} size={19} color="#0B7A48" />
                     </View>
                     <View style={styles.entryDetails}>
                       <Text style={styles.entryTitle}>{entryCategory.label}</Text>
@@ -319,7 +319,7 @@ export default function DriverExpenseTracker({
                     </View>
                     <Text style={styles.entryAmount}>{formatAmount(entry.amount)} {entry.currency}</Text>
                     <Pressable onPress={() => void deleteExpense(entry.id)} accessibilityRole="button" accessibilityLabel="Xarajatni o‘chirish">
-                      <MaterialCommunityIcons name="close-circle-outline" size={19} color="#A3A3A3" />
+                      <MaterialCommunityIcons name="close-circle-outline" size={19} color="#97A39C" />
                     </Pressable>
                   </View>
                 );
@@ -356,9 +356,9 @@ export default function DriverExpenseTracker({
                 }}
                 style={styles.categoryOption}
               >
-                <MaterialCommunityIcons name={item.icon} size={20} color="#2563EB" />
+                <MaterialCommunityIcons name={item.icon} size={20} color="#0B7A48" />
                 <Text style={styles.categoryOptionText}>{item.label}</Text>
-                {category === item.key && <MaterialCommunityIcons name="check" size={19} color="#2563EB" />}
+                {category === item.key && <MaterialCommunityIcons name="check" size={19} color="#0B7A48" />}
               </Pressable>
             ))}
           </View>
@@ -371,64 +371,64 @@ export default function DriverExpenseTracker({
 const styles = StyleSheet.create({
   container: { gap: 12, paddingBottom: 18 },
   heading: { gap: 5, marginBottom: 2 },
-  title: { color: '#111111', fontSize: 21, fontWeight: '700' },
-  subtitle: { color: '#6B6B6B', fontSize: 13, lineHeight: 19 },
-  sectionTitle: { color: '#111111', fontSize: 15, fontWeight: '600' },
-  tripPicker: { gap: 8, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 16, shadowColor: '#111111', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
-  tripOption: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 12, backgroundColor: '#F4F4F4' },
-  tripOptionActive: { backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
+  title: { color: '#15211A', fontSize: 21, fontWeight: '700' },
+  subtitle: { color: '#5D6A62', fontSize: 13, lineHeight: 19 },
+  sectionTitle: { color: '#15211A', fontSize: 15, fontWeight: '600' },
+  tripPicker: { gap: 8, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 16, shadowColor: '#15211A', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
+  tripOption: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 12, backgroundColor: '#F1F5F2' },
+  tripOptionActive: { backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
   tripOptionText: { flex: 1, gap: 3 },
-  tripRoute: { color: '#111111', fontSize: 14, fontWeight: '600' },
-  tripCargo: { color: '#6B6B6B', fontSize: 11 },
+  tripRoute: { color: '#15211A', fontSize: 14, fontWeight: '600' },
+  tripCargo: { color: '#5D6A62', fontSize: 11 },
   tripStatus: { color: '#B45309', fontSize: 10, fontWeight: '700' },
-  tripStatusAccepted: { color: '#15803D' },
-  routeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 16, shadowColor: '#111111', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
-  routeIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#F4F4F4' },
+  tripStatusAccepted: { color: '#0B7A48' },
+  routeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 16, shadowColor: '#15211A', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
+  routeIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#F1F5F2' },
   routeText: { flex: 1, gap: 3 },
-  routeEyebrow: { color: '#6B6B6B', fontSize: 10, fontWeight: '700' },
-  totalCard: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 18 },
-  totalEyebrow: { color: '#6B6B6B', fontSize: 12, fontWeight: '700' },
-  totalValue: { color: '#111111', fontSize: 23, fontWeight: '700', marginTop: 4 },
-  addCard: { gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 16, shadowColor: '#111111', shadowOpacity: 0.05, shadowRadius: 15, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+  routeEyebrow: { color: '#5D6A62', fontSize: 10, fontWeight: '700' },
+  totalCard: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 18 },
+  totalEyebrow: { color: '#5D6A62', fontSize: 12, fontWeight: '700' },
+  totalValue: { color: '#15211A', fontSize: 23, fontWeight: '700', marginTop: 4 },
+  addCard: { gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 16, shadowColor: '#15211A', shadowOpacity: 0.05, shadowRadius: 15, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  categoryButton: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderColor: '#D4D4D4', borderRadius: 12, paddingHorizontal: 10 },
-  categoryButtonText: { flex: 1, color: '#6B6B6B', fontSize: 12, fontWeight: '700' },
-  amountInput: { width: 125, height: 48, borderWidth: 1, borderColor: '#D4D4D4', borderRadius: 12, paddingHorizontal: 10, textAlign: 'right', color: '#111111' },
+  categoryButton: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderColor: '#CCD6CF', borderRadius: 12, paddingHorizontal: 10 },
+  categoryButtonText: { flex: 1, color: '#5D6A62', fontSize: 12, fontWeight: '700' },
+  amountInput: { width: 125, height: 48, borderWidth: 1, borderColor: '#CCD6CF', borderRadius: 12, paddingHorizontal: 10, textAlign: 'right', color: '#15211A' },
   currencyChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  currencyChoice: { borderWidth: 1, borderColor: '#D4D4D4', borderRadius: 13, paddingVertical: 5, paddingHorizontal: 9 },
-  currencyChoiceActive: { backgroundColor: '#F4F4F4', borderColor: '#111111' },
-  currencyText: { color: '#6B6B6B', fontSize: 10, fontWeight: '700' },
-  currencyTextActive: { color: '#111111' },
-  noteInput: { height: 44, borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 11, paddingHorizontal: 12, color: '#111111', fontSize: 12 },
-  addButton: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, backgroundColor: '#111111' },
-  disabled: { backgroundColor: '#D4D4D4' },
+  currencyChoice: { borderWidth: 1, borderColor: '#CCD6CF', borderRadius: 13, paddingVertical: 5, paddingHorizontal: 9 },
+  currencyChoiceActive: { backgroundColor: '#F1F5F2', borderColor: '#0B7A48' },
+  currencyText: { color: '#5D6A62', fontSize: 10, fontWeight: '700' },
+  currencyTextActive: { color: '#15211A' },
+  noteInput: { height: 44, borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 11, paddingHorizontal: 12, color: '#15211A', fontSize: 12 },
+  addButton: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, backgroundColor: '#0B7A48' },
+  disabled: { backgroundColor: '#CCD6CF' },
   addButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
-  chartCard: { gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 16, shadowColor: '#111111', shadowOpacity: 0.04, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
+  chartCard: { gap: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 16, shadowColor: '#15211A', shadowOpacity: 0.04, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
   chartHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chartCurrency: { color: '#2563EB', fontSize: 11, fontWeight: '600' },
+  chartCurrency: { color: '#0B7A48', fontSize: 11, fontWeight: '600' },
   chartRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  chartLabel: { width: 102, color: '#6B6B6B', fontSize: 10 },
-  chartTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#EBEBEB', overflow: 'hidden' },
-  chartBar: { height: '100%', borderRadius: 5, backgroundColor: '#111111' },
-  chartAmount: { width: 74, color: '#6B6B6B', fontSize: 10, textAlign: 'right', fontWeight: '700' },
+  chartLabel: { width: 102, color: '#5D6A62', fontSize: 10 },
+  chartTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#E3EAE5', overflow: 'hidden' },
+  chartBar: { height: '100%', borderRadius: 5, backgroundColor: '#0B7A48' },
+  chartAmount: { width: 74, color: '#5D6A62', fontSize: 10, textAlign: 'right', fontWeight: '700' },
   entriesHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 },
-  entryCount: { color: '#6B6B6B', fontSize: 11, fontWeight: '700' },
-  entryCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 13 },
-  entryIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#F4F4F4' },
+  entryCount: { color: '#5D6A62', fontSize: 11, fontWeight: '700' },
+  entryCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 13 },
+  entryIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#F1F5F2' },
   entryDetails: { flex: 1, gap: 2 },
-  entryTitle: { color: '#111111', fontSize: 12, fontWeight: '600' },
-  entryNote: { color: '#6B6B6B', fontSize: 10 },
-  entryDate: { color: '#A3A3A3', fontSize: 9 },
-  entryAmount: { color: '#111111', fontSize: 11, fontWeight: '600' },
-  accountSummary: { gap: 9, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 16 },
-  accountTotalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F4F4F4', paddingTop: 7 },
-  accountTotalValue: { color: '#111111', fontSize: 12, fontWeight: '600' },
-  emptyCard: { minHeight: 116, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#F4F4F4', borderRadius: 12, padding: 16 },
-  emptyTitle: { color: '#6B6B6B', fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  emptyText: { color: '#6B6B6B', fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  localNote: { color: '#A3A3A3', fontSize: 10, textAlign: 'center', marginTop: 2 },
+  entryTitle: { color: '#15211A', fontSize: 12, fontWeight: '600' },
+  entryNote: { color: '#5D6A62', fontSize: 10 },
+  entryDate: { color: '#97A39C', fontSize: 9 },
+  entryAmount: { color: '#15211A', fontSize: 11, fontWeight: '600' },
+  accountSummary: { gap: 9, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, padding: 16 },
+  accountTotalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F1F5F2', paddingTop: 7 },
+  accountTotalValue: { color: '#15211A', fontSize: 12, fontWeight: '600' },
+  emptyCard: { minHeight: 116, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#F1F5F2', borderRadius: 12, padding: 16 },
+  emptyTitle: { color: '#5D6A62', fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  emptyText: { color: '#5D6A62', fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  localNote: { color: '#97A39C', fontSize: 10, textAlign: 'center', marginTop: 2 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.42)' },
   categoryModal: { gap: 5, padding: 18, paddingBottom: 28, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF' },
-  categoryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#F4F4F4' },
-  categoryOptionText: { flex: 1, color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
+  categoryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F2' },
+  categoryOptionText: { flex: 1, color: '#5D6A62', fontSize: 13, fontWeight: '600' },
 });

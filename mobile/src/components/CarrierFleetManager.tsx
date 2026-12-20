@@ -79,7 +79,7 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
           <Text style={styles.title}>Haydovchilar parki</Text>
           <Text style={styles.subtitle}>{drivers.length} ta haydovchi</Text>
         </View>
-        <MaterialCommunityIcons name="account-group-outline" size={28} color="#2563EB" />
+        <MaterialCommunityIcons name="account-group-outline" size={28} color="#0B7A48" />
       </View>
       <Text style={styles.note}>Haydovchilar ro‘yxati hozircha ushbu qurilmada saqlanadi.</Text>
       <View style={styles.form}>
@@ -107,12 +107,12 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
                 }}
                 style={styles.suggestion}
               >
-                <MaterialCommunityIcons name="truck-outline" size={18} color="#2563EB" />
+                <MaterialCommunityIcons name="truck-outline" size={18} color="#0B7A48" />
                 <View style={styles.suggestionDetails}>
                   <Text style={styles.suggestionText}>{make} {model}</Text>
                   <Text style={styles.suggestionHint}>Tavsiya: {getSuggestedBodyType(make, model)}</Text>
                 </View>
-                <MaterialCommunityIcons name="chevron-right" size={18} color="#A3A3A3" />
+                <MaterialCommunityIcons name="chevron-right" size={18} color="#97A39C" />
               </Pressable>
             ))}
           </ScrollView>
@@ -160,13 +160,13 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
       </View>
       {drivers.length === 0 ? (
         <View style={styles.empty}>
-          <MaterialCommunityIcons name="truck-outline" size={28} color="#A3A3A3" />
+          <MaterialCommunityIcons name="truck-outline" size={28} color="#97A39C" />
           <Text style={styles.emptyText}>Hali haydovchi qo‘shilmagan</Text>
         </View>
       ) : drivers.map((driver) => (
         <View key={driver.id} style={styles.driverCard}>
           <View style={styles.driverIcon}>
-            <MaterialCommunityIcons name="account-outline" size={21} color="#111111" />
+            <MaterialCommunityIcons name="account-outline" size={21} color="#15211A" />
           </View>
           <View style={styles.driverDetails}>
             <Text style={styles.driverName}>{driver.fullName}</Text>
@@ -190,33 +190,33 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
 const styles = StyleSheet.create({
   container: { gap: 12, paddingBottom: 16 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 },
-  title: { color: '#111111', fontSize: 21, fontWeight: '700' },
-  subtitle: { color: '#6B6B6B', fontSize: 13, marginTop: 3 },
-  note: { color: '#6B6B6B', fontSize: 12, lineHeight: 18 },
-  form: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#EBEBEB', padding: 20, gap: 12, shadowColor: '#111111', shadowOpacity: 0.05, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 2 },
-  sectionTitle: { color: '#111111', fontSize: 15, fontWeight: '600', marginBottom: 2 },
-  input: { height: 54, borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 14, paddingHorizontal: 15, color: '#111111', backgroundColor: '#F4F4F4', fontSize: 14 },
-  suggestions: { maxHeight: 230, borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, backgroundColor: '#F4F4F4', paddingHorizontal: 10, paddingVertical: 6 },
-  suggestionsTitle: { color: '#6B6B6B', fontSize: 11, fontWeight: '700', paddingVertical: 6 },
-  suggestion: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: '#EBEBEB' },
+  title: { color: '#15211A', fontSize: 21, fontWeight: '700' },
+  subtitle: { color: '#5D6A62', fontSize: 13, marginTop: 3 },
+  note: { color: '#5D6A62', fontSize: 12, lineHeight: 18 },
+  form: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3EAE5', padding: 20, gap: 12, shadowColor: '#15211A', shadowOpacity: 0.05, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 2 },
+  sectionTitle: { color: '#15211A', fontSize: 15, fontWeight: '600', marginBottom: 2 },
+  input: { height: 54, borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 14, paddingHorizontal: 15, color: '#15211A', backgroundColor: '#F1F5F2', fontSize: 14 },
+  suggestions: { maxHeight: 230, borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, backgroundColor: '#F1F5F2', paddingHorizontal: 10, paddingVertical: 6 },
+  suggestionsTitle: { color: '#5D6A62', fontSize: 11, fontWeight: '700', paddingVertical: 6 },
+  suggestion: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: '#E3EAE5' },
   suggestionDetails: { flex: 1, gap: 2 },
-  suggestionText: { color: '#111111', fontSize: 13, fontWeight: '600' },
-  suggestionHint: { color: '#6B6B6B', fontSize: 11 },
+  suggestionText: { color: '#15211A', fontSize: 13, fontWeight: '600' },
+  suggestionHint: { color: '#5D6A62', fontSize: 11 },
   bodyTypeSection: { gap: 4 },
-  fieldLabel: { color: '#6B6B6B', fontSize: 12, fontWeight: '700' },
+  fieldLabel: { color: '#5D6A62', fontSize: 12, fontWeight: '700' },
   bodyTypeChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  bodyTypeChoice: { borderWidth: 1, borderColor: '#D4D4D4', borderRadius: 12, paddingVertical: 7, paddingHorizontal: 10 },
-  bodyTypeChoiceActive: { backgroundColor: '#F4F4F4', borderColor: '#111111' },
-  bodyTypeText: { color: '#6B6B6B', fontSize: 11, fontWeight: '700' },
-  bodyTypeTextActive: { color: '#111111' },
-  addButton: { minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111111', marginTop: 4, shadowColor: '#111111', shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  disabled: { backgroundColor: '#D4D4D4', shadowOpacity: 0 },
+  bodyTypeChoice: { borderWidth: 1, borderColor: '#CCD6CF', borderRadius: 12, paddingVertical: 7, paddingHorizontal: 10 },
+  bodyTypeChoiceActive: { backgroundColor: '#F1F5F2', borderColor: '#0B7A48' },
+  bodyTypeText: { color: '#5D6A62', fontSize: 11, fontWeight: '700' },
+  bodyTypeTextActive: { color: '#15211A' },
+  addButton: { minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B7A48', marginTop: 4, shadowColor: '#15211A', shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  disabled: { backgroundColor: '#CCD6CF', shadowOpacity: 0 },
   addButtonText: { color: '#FFFFFF', fontWeight: '600' },
-  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, backgroundColor: '#F4F4F4', borderRadius: 12 },
-  emptyText: { color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
-  driverCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#EBEBEB', shadowColor: '#111111', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
-  driverIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EBEBEB' },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, backgroundColor: '#F1F5F2', borderRadius: 12 },
+  emptyText: { color: '#5D6A62', fontSize: 13, fontWeight: '600' },
+  driverCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E3EAE5', shadowColor: '#15211A', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
+  driverIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3EAE5' },
   driverDetails: { flex: 1, gap: 3 },
-  driverName: { color: '#111111', fontSize: 14, fontWeight: '600' },
-  driverMeta: { color: '#6B6B6B', fontSize: 12 },
+  driverName: { color: '#15211A', fontSize: 14, fontWeight: '600' },
+  driverMeta: { color: '#5D6A62', fontSize: 12 },
 });

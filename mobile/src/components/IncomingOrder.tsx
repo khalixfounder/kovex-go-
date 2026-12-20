@@ -85,13 +85,13 @@ export default function IncomingOrder({ order, driverPosition, language, seconds
           <View style={styles.metaRow}>
             {toPickup !== null && (
               <View style={styles.meta}>
-                <MaterialCommunityIcons name="navigation-variant" size={15} color="#2563EB" />
+                <MaterialCommunityIcons name="navigation-variant" size={15} color="#0B7A48" />
                 <Text style={styles.metaText}>{km(toPickup)} {copy.toPickup[lang]}</Text>
               </View>
             )}
             {tripKm !== null && (
               <View style={styles.meta}>
-                <MaterialCommunityIcons name="road-variant" size={15} color="#2563EB" />
+                <MaterialCommunityIcons name="road-variant" size={15} color="#0B7A48" />
                 <Text style={styles.metaText}>{km(tripKm)} {copy.trip[lang]}</Text>
               </View>
             )}
@@ -118,7 +118,7 @@ export default function IncomingOrder({ order, driverPosition, language, seconds
           </View>
 
           <View style={styles.cargo}>
-            <MaterialCommunityIcons name="package-variant-closed" size={18} color="#6B6B6B" />
+            <MaterialCommunityIcons name="package-variant-closed" size={18} color="#5D6A62" />
             <Text style={styles.cargoText} numberOfLines={1}>{order.cargo}{order.tonnes ? ` · ${order.tonnes}` : ''}</Text>
           </View>
 
@@ -142,32 +142,32 @@ export default function IncomingOrder({ order, driverPosition, language, seconds
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
   card: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 0, paddingBottom: 26, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-  timerTrack: { height: 5, marginHorizontal: -20, backgroundColor: '#EBEBEB' },
-  timerFill: { height: 5, backgroundColor: '#111111' },
-  timerUrgent: { backgroundColor: '#111111' },
+  timerTrack: { height: 5, marginHorizontal: -20, backgroundColor: '#E3EAE5' },
+  timerFill: { height: 5, backgroundColor: '#0B7A48' },
+  timerUrgent: { backgroundColor: '#0B7A48' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pulse: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  pulseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#15803D' },
-  title: { color: '#111111', fontSize: 17, fontWeight: '700' },
-  seconds: { minWidth: 48, textAlign: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', backgroundColor: '#F4F4F4', color: '#111111', fontSize: 14, fontWeight: '700' },
-  secondsUrgent: { backgroundColor: '#F4F4F4', color: '#111111' },
-  price: { color: '#111111', fontSize: 34, fontWeight: '700', letterSpacing: -1 },
+  pulse: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  pulseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#0B7A48' },
+  title: { color: '#15211A', fontSize: 17, fontWeight: '700' },
+  seconds: { minWidth: 48, textAlign: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', backgroundColor: '#F1F5F2', color: '#15211A', fontSize: 14, fontWeight: '700' },
+  secondsUrgent: { backgroundColor: '#F1F5F2', color: '#15211A' },
+  price: { color: '#15211A', fontSize: 34, fontWeight: '700', letterSpacing: -1 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#F4F4F4' },
-  metaText: { color: '#111111', fontSize: 12, fontWeight: '600' },
-  route: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#F4F4F4' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#F1F5F2' },
+  metaText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
+  route: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#F1F5F2' },
   timeline: { alignItems: 'center', paddingTop: 18, paddingBottom: 18 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  dotFrom: { backgroundColor: '#15803D' },
-  dotTo: { backgroundColor: '#111111' },
-  line: { flex: 1, width: 2, marginVertical: 3, backgroundColor: '#D4D4D4' },
+  dotFrom: { backgroundColor: '#0B7A48' },
+  dotTo: { backgroundColor: '#0B7A48' },
+  line: { flex: 1, width: 2, marginVertical: 3, backgroundColor: '#CCD6CF' },
   stops: { flex: 1, minWidth: 0, gap: 12 },
-  stopLabel: { color: '#A3A3A3', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
-  stopCity: { color: '#111111', fontSize: 17, fontWeight: '700' },
-  stopAddress: { color: '#6B6B6B', fontSize: 12, marginTop: 1 },
+  stopLabel: { color: '#97A39C', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
+  stopCity: { color: '#15211A', fontSize: 17, fontWeight: '700' },
+  stopAddress: { color: '#5D6A62', fontSize: 12, marginTop: 1 },
   cargo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cargoText: { flex: 1, color: '#6B6B6B', fontSize: 14, fontWeight: '700' },
+  cargoText: { flex: 1, color: '#5D6A62', fontSize: 14, fontWeight: '700' },
   skip: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
-  skipText: { color: '#6B6B6B', fontSize: 14, fontWeight: '600' },
+  skipText: { color: '#5D6A62', fontSize: 14, fontWeight: '600' },
 });

@@ -119,7 +119,7 @@ export default function LocationMap({ origin, destination }: Props) {
             coordinate={destination}
             title={destination.label}
             description={`${destination.latitude.toFixed(6)}, ${destination.longitude.toFixed(6)}`}
-            pinColor="#111111"
+            pinColor="#15211A"
             onPress={() => { void showExactLocation(destination); }}
           />
         )}
@@ -152,7 +152,7 @@ export default function LocationMap({ origin, destination }: Props) {
           padding: 12,
           borderRadius: 12,
           overflow: 'hidden',
-          color: '#111111',
+          color: '#15211A',
           backgroundColor: '#FFFFFF',
           fontWeight: '700',
         }}>

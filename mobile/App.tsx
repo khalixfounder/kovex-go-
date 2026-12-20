@@ -365,7 +365,7 @@ export default function App() {
                   onChangeText={(value) => setPhone(value.replace(/[^\d]/g, '').slice(0, 12))}
                   keyboardType="phone-pad"
                   placeholder={country.dialCode === '+998' ? '90 123 45 67' : 'Phone number'}
-                  placeholderTextColor="#A3A3A3"
+                  placeholderTextColor="#97A39C"
                   style={styles.phoneInput}
                 />
               </View>
@@ -434,7 +434,7 @@ export default function App() {
                     <MaterialCommunityIcons
                       name={item.icon}
                       size={25}
-                      color={role === item.id ? '#111111' : '#2563EB'}
+                      color={role === item.id ? '#0B7A48' : '#5D6A62'}
                     />
                   </View>
                   <View style={styles.roleTextWrap}>

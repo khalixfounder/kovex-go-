@@ -94,7 +94,7 @@ export function ProfileChecklist({ items, language, onFix }: { items: ChecklistI
               <MaterialCommunityIcons
                 name={item.done ? 'check-circle' : 'checkbox-blank-circle-outline'}
                 size={17}
-                color={item.done ? '#15803D' : '#D4D4D4'}
+                color={item.done ? '#0B7A48' : '#CCD6CF'}
               />
               <Text style={[styles.checklistItem, item.done && styles.checklistItemDone]}>{item.label[lang]}</Text>
             </View>

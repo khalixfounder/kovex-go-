@@ -113,10 +113,10 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.hero, { backgroundColor: '#111111' }]}>
+      <View style={[styles.hero, { backgroundColor: '#075C36' }]}>
         <View style={styles.heroTop}>
           <View style={styles.heroBadge}>
-            <MaterialCommunityIcons name="wallet" size={16} color="#B45309" />
+            <MaterialCommunityIcons name="wallet" size={16} color="#FFFFFF" />
             <Text style={styles.heroBadgeText}>{copy.wallet[lang]}</Text>
           </View>
           {currencies.length > 1 && (
@@ -154,13 +154,13 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
       </View>
 
       <View style={styles.statRow}>
-        <Stat icon="arrow-down-circle" tint="#15803D" bg="#F4F4F4" label={copy.income[lang]} value={formatMoney(totals.earned, currency)} />
-        <Stat icon="arrow-up-circle" tint="#DC2626" bg="#F4F4F4" label={copy.spent[lang]} value={formatMoney(totals.spent, currency)} />
+        <Stat icon="arrow-down-circle" tint="#0B7A48" bg="#F1F5F2" label={copy.income[lang]} value={formatMoney(totals.earned, currency)} />
+        <Stat icon="arrow-up-circle" tint="#DC2626" bg="#F1F5F2" label={copy.spent[lang]} value={formatMoney(totals.spent, currency)} />
       </View>
 
       <View style={[styles.owed, totals.owed > 0 ? styles.owedOpen : styles.owedClear]}>
-        <View style={[styles.owedIcon, { backgroundColor: totals.owed > 0 ? '#F4F4F4' : '#F4F4F4' }]}>
-          <MaterialCommunityIcons name={totals.owed > 0 ? 'clock-alert-outline' : 'check-decagram'} size={22} color={totals.owed > 0 ? '#B45309' : '#15803D'} />
+        <View style={[styles.owedIcon, { backgroundColor: totals.owed > 0 ? '#F1F5F2' : '#F1F5F2' }]}>
+          <MaterialCommunityIcons name={totals.owed > 0 ? 'clock-alert-outline' : 'check-decagram'} size={22} color={totals.owed > 0 ? '#B45309' : '#0B7A48'} />
         </View>
         <View style={styles.flex}>
           {totals.owed > 0 ? (
@@ -199,21 +199,21 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
       <Text style={styles.section}>{copy.history[lang]}</Text>
       {sorted.length === 0 ? (
         <View style={styles.empty}>
-          <View style={styles.emptyIcon}><MaterialCommunityIcons name="truck-check-outline" size={30} color="#2563EB" /></View>
+          <View style={styles.emptyIcon}><MaterialCommunityIcons name="truck-check-outline" size={30} color="#0B7A48" /></View>
           <Text style={styles.emptyTitle}>{copy.emptyTitle[lang]}</Text>
           <Text style={styles.emptySub}>{copy.emptySub[lang]}</Text>
         </View>
       ) : sorted.map((e) => (
         <View key={e.id} style={styles.row}>
-          <View style={[styles.rowIcon, { backgroundColor: e.paid ? '#F4F4F4' : '#F4F4F4' }]}>
-            <MaterialCommunityIcons name={e.paid ? 'cash-check' : 'truck-delivery'} size={20} color={e.paid ? '#15803D' : '#B45309'} />
+          <View style={[styles.rowIcon, { backgroundColor: e.paid ? '#F1F5F2' : '#F1F5F2' }]}>
+            <MaterialCommunityIcons name={e.paid ? 'cash-check' : 'truck-delivery'} size={20} color={e.paid ? '#0B7A48' : '#B45309'} />
           </View>
           <View style={styles.flex}>
             <Text style={styles.rowRoute} numberOfLines={1}>{e.route}</Text>
             <Text style={styles.rowSub} numberOfLines={1}>{shortDate(e.completedAt, lang)}{e.cargo ? ` · ${e.cargo}` : ''}</Text>
             {e.verified && (
               <View style={styles.verified}>
-                <MaterialCommunityIcons name="shield-check" size={13} color="#15803D" />
+                <MaterialCommunityIcons name="shield-check" size={13} color="#0B7A48" />
                 <Text style={styles.verifiedText}>{copy.verified[lang]}</Text>
               </View>
             )}
@@ -226,13 +226,13 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
               </View>
             )}
             <Pressable onPress={() => (e.paid ? openUndo(e) : onTogglePaid(e.id))} style={[styles.paidButton, e.paid && styles.paidButtonDone]} accessibilityRole="button">
-              <MaterialCommunityIcons name={e.paid ? 'undo-variant' : 'check'} size={14} color={e.paid ? '#6B6B6B' : '#FFFFFF'} />
+              <MaterialCommunityIcons name={e.paid ? 'undo-variant' : 'check'} size={14} color={e.paid ? '#5D6A62' : '#FFFFFF'} />
               <Text style={[styles.paidButtonText, e.paid && styles.paidButtonTextDone]}>{e.paid ? copy.undo[lang] : copy.gotPaid[lang]}</Text>
             </Pressable>
           </View>
           <View style={styles.rowRight}>
             <Text style={styles.rowAmount}>+{formatMoney(e.amount, e.currency)}</Text>
-            <Text style={[styles.rowStatus, { color: e.paid ? '#15803D' : '#B45309' }]}>{e.paid ? copy.paid[lang] : copy.pending[lang]}</Text>
+            <Text style={[styles.rowStatus, { color: e.paid ? '#0B7A48' : '#B45309' }]}>{e.paid ? copy.paid[lang] : copy.pending[lang]}</Text>
           </View>
         </View>
       ))}
@@ -248,7 +248,7 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
                 const on = undoReason === reason;
                 return (
                   <Pressable key={reason} onPress={() => setUndoReason(reason)} style={[styles.reason, on && styles.reasonOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                    <MaterialCommunityIcons name={on ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={on ? '#111111' : '#A3A3A3'} />
+                    <MaterialCommunityIcons name={on ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={on ? '#0B7A48' : '#97A39C'} />
                     <Text style={[styles.reasonText, on && styles.reasonTextOn]}>{copy.undoReasons[reason][lang]}</Text>
                   </Pressable>
                 );
@@ -258,7 +258,7 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
               value={undoNote}
               onChangeText={setUndoNote}
               placeholder={undoReason && undoNeedsNote(undoReason) ? copy.undoNoteRequired[lang] : copy.undoNote[lang]}
-              placeholderTextColor="#A3A3A3"
+              placeholderTextColor="#97A39C"
               multiline
               maxLength={300}
               style={styles.noteInput}
@@ -277,7 +277,7 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
       <Modal visible={withdrawOpen} transparent animationType="fade" onRequestClose={() => setWithdrawOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setWithdrawOpen(false)}>
           <Pressable style={styles.sheet} onPress={() => undefined}>
-            <View style={styles.sheetIcon}><MaterialCommunityIcons name="credit-card-fast-outline" size={30} color="#2563EB" /></View>
+            <View style={styles.sheetIcon}><MaterialCommunityIcons name="credit-card-fast-outline" size={30} color="#0B7A48" /></View>
             <Text style={styles.sheetTitle}>{copy.withdrawTitle[lang]}</Text>
             <Text style={styles.sheetBody}>{copy.withdrawBody[lang]}</Text>
             <Pressable onPress={() => setWithdrawOpen(false)} style={styles.sheetButton} accessibilityRole="button">
@@ -298,7 +298,7 @@ function Action({ icon, label, onPress, primary }: { icon: IconName; label: stri
   return (
     <Pressable onPress={onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={label}>
       <View style={[styles.actionIcon, primary && styles.actionIconPrimary]}>
-        <MaterialCommunityIcons name={icon} size={24} color={primary ? '#FFFFFF' : '#111111'} />
+        <MaterialCommunityIcons name={icon} size={24} color={primary ? '#FFFFFF' : '#15211A'} />
       </View>
       <Text style={styles.actionText} numberOfLines={1}>{label}</Text>
     </Pressable>
@@ -323,7 +323,7 @@ const shadow = (opacity: number, radius: number, y: number, color = '0, 0, 0') =
 const styles = StyleSheet.create({
   wrap: { gap: 14, paddingBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
-  hero: { borderRadius: 16, padding: 20, overflow: 'hidden', ...shadow(0.35, 18, 10, '0, 0, 0') },
+  hero: { borderRadius: 16, padding: 20, overflow: 'hidden', ...shadow(0.28, 18, 10, '7, 92, 54') },
   heroGlow: { position: 'absolute', right: -60, top: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(0,0,0,0.06)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)' },
@@ -332,91 +332,91 @@ const styles = StyleSheet.create({
   currencyChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
   currencyChipOn: { backgroundColor: '#FFFFFF' },
   currencyText: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '600' },
-  currencyTextOn: { color: '#111111' },
+  currencyTextOn: { color: '#15211A' },
   heroLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '700', marginTop: 18 },
   heroValue: { color: '#FFFFFF', fontSize: 40, fontWeight: '700', letterSpacing: -1, marginTop: 2 },
   heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   heroMetaText: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '600' },
-  heroMetaStrong: { color: '#EBEBEB', fontWeight: '700' },
+  heroMetaStrong: { color: '#E3EAE5', fontWeight: '700' },
   negative: { color: '#DC2626' },
   heroDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.4)' },
   periods: { flexDirection: 'row', gap: 4, marginTop: 18, padding: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)' },
   period: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12 },
   periodOn: { backgroundColor: '#FFFFFF' },
   periodText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '600' },
-  periodTextOn: { color: '#111111' },
+  periodTextOn: { color: '#15211A' },
 
   actions: { flexDirection: 'row', gap: 10 },
-  action: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', ...shadow(0.05, 8, 3) },
-  actionIcon: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  actionIconPrimary: { backgroundColor: '#111111' },
-  actionText: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  action: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', ...shadow(0.05, 8, 3) },
+  actionIcon: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  actionIconPrimary: { backgroundColor: '#0B7A48' },
+  actionText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
 
   statRow: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, gap: 4, padding: 14, borderRadius: 12 },
-  statLabel: { color: '#6B6B6B', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  statValue: { color: '#111111', fontSize: 19, fontWeight: '700' },
+  statLabel: { color: '#5D6A62', fontSize: 12, fontWeight: '700', marginTop: 4 },
+  statValue: { color: '#15211A', fontSize: 19, fontWeight: '700' },
 
   owed: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1 },
-  owedOpen: { backgroundColor: '#F4F4F4', borderColor: '#EBEBEB' },
-  owedClear: { backgroundColor: '#F4F4F4', borderColor: '#EBEBEB' },
+  owedOpen: { backgroundColor: '#F1F5F2', borderColor: '#E3EAE5' },
+  owedClear: { backgroundColor: '#F1F5F2', borderColor: '#E3EAE5' },
   owedIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   owedLabel: { color: '#B45309', fontSize: 12, fontWeight: '600' },
-  owedValue: { color: '#111111', fontSize: 20, fontWeight: '700', marginTop: 1 },
+  owedValue: { color: '#15211A', fontSize: 20, fontWeight: '700', marginTop: 1 },
   owedSub: { color: '#B45309', fontSize: 11, fontWeight: '600', marginTop: 2 },
-  owedDone: { color: '#15803D', fontSize: 13, fontWeight: '600' },
+  owedDone: { color: '#0B7A48', fontSize: 13, fontWeight: '600' },
 
-  card: { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', ...shadow(0.05, 8, 3) },
+  card: { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', ...shadow(0.05, 8, 3) },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  cardTitle: { color: '#111111', fontSize: 15, fontWeight: '700' },
-  cardValue: { color: '#111111', fontSize: 15, fontWeight: '700' },
-  chart: { flexDirection: 'row', gap: 2, marginTop: 14, borderBottomWidth: 1, borderBottomColor: '#EBEBEB' },
+  cardTitle: { color: '#15211A', fontSize: 15, fontWeight: '700' },
+  cardValue: { color: '#15211A', fontSize: 15, fontWeight: '700' },
+  chart: { flexDirection: 'row', gap: 2, marginTop: 14, borderBottomWidth: 1, borderBottomColor: '#E3EAE5' },
   barSlot: { flex: 1, alignItems: 'center' },
   barTrack: { height: 100, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
   bar: { width: '62%', maxWidth: 26, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  barOn: { backgroundColor: '#111111' },
-  barOff: { backgroundColor: '#EBEBEB' },
-  barEmpty: { backgroundColor: '#EBEBEB' },
-  barLabel: { color: '#6B6B6B', fontSize: 11, fontWeight: '700', marginTop: 6, marginBottom: 2 },
-  barLabelOn: { color: '#111111', fontWeight: '700' },
+  barOn: { backgroundColor: '#0B7A48' },
+  barOff: { backgroundColor: '#E3EAE5' },
+  barEmpty: { backgroundColor: '#E3EAE5' },
+  barLabel: { color: '#5D6A62', fontSize: 11, fontWeight: '700', marginTop: 6, marginBottom: 2 },
+  barLabelOn: { color: '#15211A', fontWeight: '700' },
 
-  section: { color: '#111111', fontSize: 17, fontWeight: '700', marginTop: 4 },
-  empty: { alignItems: 'center', gap: 6, padding: 22, borderRadius: 16, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  emptyIcon: { width: 60, height: 60, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4', marginBottom: 4 },
-  emptyTitle: { color: '#111111', fontSize: 15, fontWeight: '700' },
-  emptySub: { color: '#6B6B6B', fontSize: 13, textAlign: 'center', lineHeight: 18 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB' },
+  section: { color: '#15211A', fontSize: 17, fontWeight: '700', marginTop: 4 },
+  empty: { alignItems: 'center', gap: 6, padding: 22, borderRadius: 16, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  emptyIcon: { width: 60, height: 60, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2', marginBottom: 4 },
+  emptyTitle: { color: '#15211A', fontSize: 15, fontWeight: '700' },
+  emptySub: { color: '#5D6A62', fontSize: 13, textAlign: 'center', lineHeight: 18 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5' },
   rowIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  rowRoute: { color: '#111111', fontSize: 14, fontWeight: '600' },
-  rowSub: { color: '#6B6B6B', fontSize: 12, marginTop: 2 },
+  rowRoute: { color: '#15211A', fontSize: 14, fontWeight: '600' },
+  rowSub: { color: '#5D6A62', fontSize: 12, marginTop: 2 },
   verified: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  verifiedText: { color: '#15803D', fontSize: 11, fontWeight: '600' },
+  verifiedText: { color: '#0B7A48', fontSize: 11, fontWeight: '600' },
   rowRight: { alignItems: 'flex-end', gap: 4 },
-  rowAmount: { color: '#15803D', fontSize: 15, fontWeight: '700' },
+  rowAmount: { color: '#0B7A48', fontSize: 15, fontWeight: '700' },
   rowStatus: { fontSize: 11, fontWeight: '600' },
-  paidButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#15803D' },
-  paidButtonDone: { backgroundColor: '#F4F4F4' },
+  paidButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#0B7A48' },
+  paidButtonDone: { backgroundColor: '#F1F5F2' },
   paidButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-  paidButtonTextDone: { color: '#6B6B6B' },
+  paidButtonTextDone: { color: '#5D6A62' },
 
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: { alignItems: 'center', gap: 10, padding: 24, paddingBottom: 32, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF', width: '100%', maxWidth: 560, alignSelf: 'center' },
-  sheetIcon: { width: 64, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  sheetTitle: { color: '#111111', fontSize: 20, fontWeight: '700' },
-  sheetBody: { color: '#6B6B6B', fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  sheetButton: { alignSelf: 'stretch', alignItems: 'center', marginTop: 8, paddingVertical: 16, borderRadius: 12, backgroundColor: '#111111' },
+  sheetIcon: { width: 64, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  sheetTitle: { color: '#15211A', fontSize: 20, fontWeight: '700' },
+  sheetBody: { color: '#5D6A62', fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  sheetButton: { alignSelf: 'stretch', alignItems: 'center', marginTop: 8, paddingVertical: 16, borderRadius: 12, backgroundColor: '#0B7A48' },
   sheetButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  sheetButtonOff: { backgroundColor: '#D4D4D4' },
+  sheetButtonOff: { backgroundColor: '#CCD6CF' },
   sheetSecondary: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 12 },
-  sheetSecondaryText: { color: '#6B6B6B', fontSize: 15, fontWeight: '600' },
+  sheetSecondaryText: { color: '#5D6A62', fontSize: 15, fontWeight: '600' },
   undoSheet: { alignItems: 'stretch' },
   left: { textAlign: 'left' },
   reasonList: { gap: 8, marginTop: 4 },
-  reason: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#EBEBEB' },
-  reasonOn: { borderColor: '#111111', backgroundColor: '#F4F4F4' },
-  reasonText: { color: '#6B6B6B', fontSize: 14, fontWeight: '600', flex: 1 },
-  reasonTextOn: { color: '#111111' },
-  noteInput: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#EBEBEB', color: '#111111', fontSize: 14, textAlignVertical: 'top' },
+  reason: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E3EAE5' },
+  reasonOn: { borderColor: '#0B7A48', backgroundColor: '#F1F5F2' },
+  reasonText: { color: '#5D6A62', fontSize: 14, fontWeight: '600', flex: 1 },
+  reasonTextOn: { color: '#15211A' },
+  noteInput: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E3EAE5', color: '#15211A', fontSize: 14, textAlignVertical: 'top' },
   undoneRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: 4 },
   undoneText: { color: '#B45309', fontSize: 11, fontWeight: '600', flex: 1 },
 });

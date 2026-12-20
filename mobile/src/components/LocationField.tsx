@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Alert, Modal, Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Location from 'expo-location';
 import MapPicker from './MapPicker';
@@ -184,7 +185,7 @@ export default function LocationField({ title, value, onChange }: Props) {
       };
       applyPoint(point, true);
       if (approximate) {
-        setNotice('Taxminiy joylashuv (internet orqali, shahar darajasida). Aniq nuqta uchun «Xaritadan tanlash» yoki manzilni yozing.');
+        setNotice('Taxminiy joylashuv (internet orqali, shahar darajasida). Aniq nuqta uchun «Xaritadan» tugmasini bosing yoki manzilni yozing.');
       }
     } catch (error) {
       console.error('Could not read device location:', error);
@@ -242,15 +243,19 @@ export default function LocationField({ title, value, onChange }: Props) {
           onPress={() => { void runSearch(); }}
           disabled={searching || label.trim().length < 2}
           accessibilityRole="button"
+          accessibilityLabel="Manzilni qidirish"
           style={[styles.actionButton, (searching || label.trim().length < 2) && styles.actionDisabled]}
         >
-          <Text style={styles.actionText}>{searching ? 'Qidirilmoqda…' : 'Manzilni qidirish'}</Text>
+          <MaterialCommunityIcons name="magnify" size={16} color="#0B7A48" />
+          <Text style={styles.actionText} numberOfLines={1}>{searching ? 'Qidirilmoqda…' : 'Qidirish'}</Text>
         </Pressable>
-        <Pressable onPress={() => setMapOpen(true)} style={styles.actionButton}>
-          <Text style={styles.actionText}>Xaritadan tanlash</Text>
+        <Pressable onPress={() => setMapOpen(true)} style={styles.actionButton} accessibilityRole="button" accessibilityLabel="Xaritadan tanlash">
+          <MaterialCommunityIcons name="map-marker-radius-outline" size={16} color="#0B7A48" />
+          <Text style={styles.actionText} numberOfLines={1}>Xaritadan</Text>
         </Pressable>
-        <Pressable onPress={useCurrentLocation} disabled={locating} style={styles.locationButton}>
-          <Text style={styles.locationText}>{locating ? 'Aniqlanmoqda…' : 'Hozirgi joylashuv'}</Text>
+        <Pressable onPress={useCurrentLocation} disabled={locating} style={styles.actionButton} accessibilityRole="button" accessibilityLabel="Hozirgi joylashuv">
+          <MaterialCommunityIcons name="crosshairs-gps" size={16} color="#0B7A48" />
+          <Text style={styles.actionText} numberOfLines={1}>{locating ? 'Aniqlanmoqda…' : 'Hozirgi joy'}</Text>
         </Pressable>
       </View>
       {!!notice && <Text style={styles.notice}>{notice}</Text>}
@@ -285,27 +290,25 @@ export default function LocationField({ title, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 16 },
-  title: { color: '#6B6B6B', fontSize: 13, fontWeight: '700', marginBottom: 6 },
-  input: { height: 54, borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 14, paddingHorizontal: 15, color: '#111111', backgroundColor: '#F4F4F4', fontSize: 14 },
-  notice: { color: '#15803D', fontSize: 12, lineHeight: 17, marginTop: 8 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 10 },
-  actionButton: { minHeight: 42, justifyContent: 'center', backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 13 },
+  title: { color: '#5D6A62', fontSize: 13, fontWeight: '700', marginBottom: 6 },
+  input: { height: 54, borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 14, paddingHorizontal: 15, color: '#15211A', backgroundColor: '#F1F5F2', fontSize: 14 },
+  notice: { color: '#0B7A48', fontSize: 12, lineHeight: 17, marginTop: 8 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  actionButton: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 8 },
   actionDisabled: { opacity: 0.5 },
-  results: { marginTop: 6, borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-  resultRow: { paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EBEBEB' },
-  resultText: { color: '#111111', fontSize: 13 },
-  actionText: { color: '#111111', fontSize: 12, fontWeight: '700' },
-  locationButton: { minHeight: 42, justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 13 },
-  locationText: { color: '#6B6B6B', fontSize: 12, fontWeight: '700' },
+  results: { marginTop: 6, borderWidth: 1, borderColor: '#E3EAE5', borderRadius: 12, backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  resultRow: { paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#E3EAE5' },
+  resultText: { color: '#15211A', fontSize: 13 },
+  actionText: { color: '#15211A', fontSize: 12, fontWeight: '700' },
   locationError: { color: '#DC2626', fontSize: 12, lineHeight: 17, marginTop: 7 },
   modal: { flex: 1, padding: 16, backgroundColor: '#FFFFFF' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10 },
-  modalTitle: { color: '#111111', fontSize: 18, fontWeight: '600' },
+  modalTitle: { color: '#15211A', fontSize: 18, fontWeight: '600' },
   closeButton: { paddingVertical: 8, paddingLeft: 12 },
-  close: { color: '#2563EB', fontWeight: '700' },
-  mapHint: { color: '#6B6B6B', fontSize: 12, marginBottom: 8 },
+  close: { color: '#0B7A48', fontWeight: '700' },
+  mapHint: { color: '#5D6A62', fontSize: 12, marginBottom: 8 },
   map: { flex: 1, minHeight: 280, borderRadius: 14, overflow: 'hidden' },
-  confirm: { height: 52, backgroundColor: '#111111', alignItems: 'center', justifyContent: 'center', borderRadius: 14, marginTop: 14 },
+  confirm: { height: 52, backgroundColor: '#0B7A48', alignItems: 'center', justifyContent: 'center', borderRadius: 14, marginTop: 14 },
   confirmText: { color: '#FFFFFF', fontWeight: '600' },
-  disabled: { backgroundColor: '#D4D4D4' },
+  disabled: { backgroundColor: '#CCD6CF' },
 });

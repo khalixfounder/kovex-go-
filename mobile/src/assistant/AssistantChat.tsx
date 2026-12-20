@@ -404,7 +404,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
       <View style={styles.header}>
         <View style={styles.avatar}>
           <MaterialCommunityIcons name="robot-happy-outline" size={24} color="#FFFFFF" />
-          <View style={[styles.presence, { backgroundColor: aiOnline ? '#15803D' : aiOnline === false ? '#111111' : '#A3A3A3' }]} />
+          <View style={[styles.presence, { backgroundColor: aiOnline ? '#0B7A48' : aiOnline === false ? '#97A39C' : '#97A39C' }]} />
         </View>
         <View style={styles.headerText}>
           <Text style={styles.title}>{t.title}</Text>
@@ -412,7 +412,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
         </View>
         {messages.length > 0 && (
           <Pressable onPress={clearChat} accessibilityRole="button" accessibilityLabel={t.clear} style={styles.headerButton}>
-            <MaterialCommunityIcons name="delete-outline" size={20} color="#6B6B6B" />
+            <MaterialCommunityIcons name="delete-outline" size={20} color="#5D6A62" />
           </Pressable>
         )}
       </View>
@@ -470,7 +470,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
           <Image source={{ uri: image.uri }} style={styles.attachmentImage} />
           <Text style={styles.attachmentText}>{t.imageAttached}</Text>
           <Pressable onPress={() => setImage(null)} accessibilityRole="button" accessibilityLabel={t.cancel} style={styles.headerButton}>
-            <MaterialCommunityIcons name="close" size={18} color="#6B6B6B" />
+            <MaterialCommunityIcons name="close" size={18} color="#5D6A62" />
           </Pressable>
         </View>
       )}
@@ -492,13 +492,13 @@ export default function AssistantChat({ language, role, owner }: Props) {
         ) : (
           <>
             <Pressable onPress={() => void pickImage()} disabled={busy} accessibilityRole="button" accessibilityLabel={t.imageAttached} style={styles.iconButton}>
-              <MaterialCommunityIcons name="image-plus" size={22} color="#2563EB" />
+              <MaterialCommunityIcons name="image-plus" size={22} color="#0B7A48" />
             </Pressable>
             <TextInput
               value={draft}
               onChangeText={setDraft}
               placeholder={t.input}
-              placeholderTextColor="#A3A3A3"
+              placeholderTextColor="#97A39C"
               multiline
               style={styles.input}
               onKeyPress={(event) => {
@@ -536,57 +536,57 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#EBEBEB',
+    borderColor: '#E3EAE5',
     overflow: 'hidden',
-    shadowColor: '#111111',
+    shadowColor: '#15211A',
     shadowOpacity: 0.06,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
     elevation: 2,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EBEBEB' },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#111111', alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#E3EAE5' },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#0B7A48', alignItems: 'center', justifyContent: 'center' },
   presence: { position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#FFFFFF' },
   headerText: { flex: 1 },
-  title: { color: '#111111', fontSize: 16, fontWeight: '600' },
-  status: { color: '#6B6B6B', fontSize: 12, marginTop: 2 },
-  headerButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  list: { flex: 1, backgroundColor: '#F4F4F4' },
+  title: { color: '#15211A', fontSize: 16, fontWeight: '600' },
+  status: { color: '#5D6A62', fontSize: 12, marginTop: 2 },
+  headerButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  list: { flex: 1, backgroundColor: '#F1F5F2' },
   listContent: { flexGrow: 1, justifyContent: 'flex-end', padding: 14, gap: 8 },
   bubble: { maxWidth: '86%', paddingHorizontal: 13, paddingTop: 9, paddingBottom: 6, borderRadius: 12 },
-  botBubble: { alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', borderBottomLeftRadius: 6 },
-  userBubble: { alignSelf: 'flex-end', backgroundColor: '#111111', borderBottomRightRadius: 6 },
-  botText: { color: '#111111', fontSize: 14, lineHeight: 20 },
+  botBubble: { alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', borderBottomLeftRadius: 6 },
+  userBubble: { alignSelf: 'flex-end', backgroundColor: '#0B7A48', borderBottomRightRadius: 6 },
+  botText: { color: '#15211A', fontSize: 14, lineHeight: 20 },
   userText: { color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
   transcript: { marginTop: 6, fontStyle: 'italic', opacity: 0.92 },
-  time: { alignSelf: 'flex-end', color: '#A3A3A3', fontSize: 10, marginTop: 3 },
+  time: { alignSelf: 'flex-end', color: '#97A39C', fontSize: 10, marginTop: 3 },
   userTime: { color: 'rgba(255,255,255,0.7)' },
   image: { width: 200, height: 150, borderRadius: 12, marginBottom: 6 },
-  callButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#111111' },
+  callButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#0B7A48' },
   callText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
   typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 9 },
-  typingText: { color: '#6B6B6B', fontSize: 12 },
+  typingText: { color: '#5D6A62', fontSize: 12 },
   dots: { flexDirection: 'row', gap: 4 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#111111' },
-  chips: { flexGrow: 0, borderTopWidth: 1, borderTopColor: '#EBEBEB' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#0B7A48' },
+  chips: { flexGrow: 0, borderTopWidth: 1, borderTopColor: '#E3EAE5' },
   chipsContent: { gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  chip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  chipText: { color: '#111111', fontSize: 13, fontWeight: '700' },
-  attachment: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginTop: 8, padding: 8, borderRadius: 14, backgroundColor: '#F4F4F4' },
+  chip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  chipText: { color: '#15211A', fontSize: 13, fontWeight: '700' },
+  attachment: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginTop: 8, padding: 8, borderRadius: 14, backgroundColor: '#F1F5F2' },
   attachmentImage: { width: 40, height: 40, borderRadius: 8 },
-  attachmentText: { flex: 1, color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: '#EBEBEB' },
-  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderRadius: 22, backgroundColor: '#F4F4F4', color: '#111111', fontSize: 15 },
-  roundButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111111' },
-  micButton: { backgroundColor: '#111111' },
-  micActive: { backgroundColor: '#111111', transform: [{ scale: 1.12 }] },
+  attachmentText: { flex: 1, color: '#5D6A62', fontSize: 13, fontWeight: '600' },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: '#E3EAE5' },
+  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderRadius: 22, backgroundColor: '#F1F5F2', color: '#15211A', fontSize: 15 },
+  roundButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B7A48' },
+  micButton: { backgroundColor: '#0B7A48' },
+  micActive: { backgroundColor: '#0B7A48', transform: [{ scale: 1.12 }] },
   roundDisabled: { opacity: 0.55 },
-  recordBar: { alignItems: 'center', borderTopColor: '#F4F4F4', backgroundColor: '#F4F4F4' },
-  recordCancel: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
+  recordBar: { alignItems: 'center', borderTopColor: '#F1F5F2', backgroundColor: '#F1F5F2' },
+  recordCancel: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
   recordInfo: { flex: 1 },
   recordRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   recordDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#DC2626' },
   recordTime: { color: '#DC2626', fontSize: 14, fontWeight: '600' },
-  recordLive: { color: '#6B6B6B', fontSize: 13, marginTop: 2 },
+  recordLive: { color: '#5D6A62', fontSize: 13, marginTop: 2 },
 });

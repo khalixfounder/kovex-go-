@@ -31,7 +31,7 @@ export function SideMenu({ open, items, active, name, roleName, photo, onSelect,
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Menyuni yopish" />
       </Animated.View>
       <Animated.View style={[styles.panel, { transform: [{ translateX }] }]}>
-        <View style={[styles.head, { backgroundColor: '#111111' }]}>
+        <View style={[styles.head, { backgroundColor: '#0B7A48' }]}>
           <View style={styles.brandRow}>
             <View style={styles.logo}><Text style={styles.logoText}>K</Text><View style={styles.logoDot} /></View>
             <Text style={styles.brand}>KoveX Go</Text>
@@ -59,10 +59,10 @@ export function SideMenu({ open, items, active, name, roleName, photo, onSelect,
                 accessibilityLabel={label}
               >
                 <View style={[styles.itemIcon, on && styles.itemIconOn]}>
-                  <MaterialCommunityIcons name={on ? activeIcon : icon} size={21} color={on ? '#FFFFFF' : '#111111'} />
+                  <MaterialCommunityIcons name={on ? activeIcon : icon} size={21} color={on ? '#FFFFFF' : '#15211A'} />
                 </View>
                 <Text style={[styles.itemText, on && styles.itemTextOn]}>{label}</Text>
-                <MaterialCommunityIcons name="chevron-right" size={20} color={on ? '#111111' : '#D4D4D4'} />
+                <MaterialCommunityIcons name="chevron-right" size={20} color={on ? '#0B7A48' : '#CCD6CF'} />
               </Pressable>
             );
           })}
@@ -78,26 +78,26 @@ const styles = StyleSheet.create({
   panel: {
     position: 'absolute', top: 0, bottom: 0, left: 0, width: 300, maxWidth: '84%', backgroundColor: '#FFFFFF',
     borderTopRightRadius: 16, borderBottomRightRadius: 16, overflow: 'hidden',
-    shadowColor: '#111111', shadowOpacity: 0.25, shadowRadius: 30, shadowOffset: { width: 8, height: 0 }, elevation: 24,
+    shadowColor: '#15211A', shadowOpacity: 0.25, shadowRadius: 30, shadowOffset: { width: 8, height: 0 }, elevation: 24,
   },
   head: { paddingTop: Platform.OS === 'web' ? 22 : 56, paddingBottom: 20, paddingHorizontal: 20, gap: 18 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   logoText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700', fontStyle: 'italic' },
-  logoDot: { position: 'absolute', right: 6, bottom: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: '#111111' },
+  logoDot: { position: 'absolute', right: 6, bottom: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: '#0B7A48' },
   brand: { color: '#FFFFFF', fontSize: 18, fontWeight: '700', letterSpacing: 0.3 },
   userRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111111', overflow: 'hidden' },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0B7A48', overflow: 'hidden' },
   avatarImage: { width: '100%', height: '100%' },
-  avatarText: { color: '#111111', fontSize: 18, fontWeight: '700' },
+  avatarText: { color: '#15211A', fontSize: 18, fontWeight: '700' },
   name: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  role: { color: '#EBEBEB', fontSize: 12, fontWeight: '700', marginTop: 2 },
+  role: { color: '#E3EAE5', fontSize: 12, fontWeight: '700', marginTop: 2 },
   list: { padding: 12, gap: 4, flex: 1 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 12 },
-  itemOn: { backgroundColor: '#F4F4F4' },
-  itemIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
-  itemIconOn: { backgroundColor: '#111111' },
-  itemText: { flex: 1, color: '#111111', fontSize: 15, fontWeight: '700' },
-  itemTextOn: { color: '#111111', fontWeight: '700' },
-  footer: { color: '#A3A3A3', fontSize: 11, fontWeight: '600', textAlign: 'center', paddingBottom: Platform.OS === 'ios' ? 30 : 16 },
+  itemOn: { backgroundColor: '#F1F5F2' },
+  itemIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
+  itemIconOn: { backgroundColor: '#0B7A48' },
+  itemText: { flex: 1, color: '#15211A', fontSize: 15, fontWeight: '700' },
+  itemTextOn: { color: '#15211A', fontWeight: '700' },
+  footer: { color: '#97A39C', fontSize: 11, fontWeight: '600', textAlign: 'center', paddingBottom: Platform.OS === 'ios' ? 30 : 16 },
 });

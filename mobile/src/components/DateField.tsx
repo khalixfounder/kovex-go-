@@ -99,7 +99,7 @@ export default function DateField({ value, onChange, label, language, minDate = 
         </View>
       )}
       <Pressable onPress={openCalendar} style={[styles.field, !!selected && styles.fieldFilled]} accessibilityRole="button" accessibilityLabel={label}>
-        <MaterialCommunityIcons name="calendar-month-outline" size={20} color={selected ? '#2563EB' : '#A3A3A3'} />
+        <MaterialCommunityIcons name="calendar-month-outline" size={20} color={selected ? '#0B7A48' : '#97A39C'} />
         <Text style={[styles.fieldText, !selected && styles.placeholder]}>{display}</Text>
         <Text style={styles.fieldHint}>{words.pick[lang]}</Text>
       </Pressable>
@@ -108,11 +108,11 @@ export default function DateField({ value, onChange, label, language, minDate = 
           <Pressable style={styles.sheet} onPress={() => undefined}>
             <View style={styles.header}>
               <Pressable onPress={() => shiftMonth(-1)} disabled={!canGoBack} style={[styles.nav, !canGoBack && styles.navDisabled]} accessibilityRole="button" accessibilityLabel="Previous month">
-                <MaterialCommunityIcons name="chevron-left" size={24} color="#111111" />
+                <MaterialCommunityIcons name="chevron-left" size={24} color="#15211A" />
               </Pressable>
               <Text style={styles.month}>{months[lang][cursor.getMonth()]} {cursor.getFullYear()}</Text>
               <Pressable onPress={() => shiftMonth(1)} style={styles.nav} accessibilityRole="button" accessibilityLabel="Next month">
-                <MaterialCommunityIcons name="chevron-right" size={24} color="#111111" />
+                <MaterialCommunityIcons name="chevron-right" size={24} color="#15211A" />
               </Pressable>
             </View>
             <View style={styles.grid}>
@@ -158,32 +158,32 @@ export default function DateField({ value, onChange, label, language, minDate = 
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
   quickRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  quick: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: '#EBEBEB', backgroundColor: '#F4F4F4' },
-  quickActive: { backgroundColor: '#111111', borderColor: '#111111' },
-  quickText: { color: '#111111', fontSize: 13, fontWeight: '700' },
+  quick: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: '#E3EAE5', backgroundColor: '#F1F5F2' },
+  quickActive: { backgroundColor: '#0B7A48', borderColor: '#0B7A48' },
+  quickText: { color: '#15211A', fontSize: 13, fontWeight: '700' },
   quickTextActive: { color: '#FFFFFF' },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingHorizontal: 15, borderRadius: 14, borderWidth: 1, borderColor: '#EBEBEB', backgroundColor: '#F4F4F4' },
-  fieldFilled: { borderColor: '#EBEBEB', backgroundColor: '#F4F4F4' },
-  fieldText: { flex: 1, color: '#111111', fontSize: 15, fontWeight: '600' },
-  placeholder: { color: '#A3A3A3', fontWeight: '400' },
-  fieldHint: { color: '#2563EB', fontSize: 12, fontWeight: '700' },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingHorizontal: 15, borderRadius: 14, borderWidth: 1, borderColor: '#E3EAE5', backgroundColor: '#F1F5F2' },
+  fieldFilled: { borderColor: '#E3EAE5', backgroundColor: '#F1F5F2' },
+  fieldText: { flex: 1, color: '#15211A', fontSize: 15, fontWeight: '600' },
+  placeholder: { color: '#97A39C', fontWeight: '400' },
+  fieldHint: { color: '#0B7A48', fontSize: 12, fontWeight: '700' },
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: { width: '100%', maxWidth: 380, padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  nav: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
+  nav: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
   navDisabled: { opacity: 0.3 },
-  month: { color: '#111111', fontSize: 17, fontWeight: '600' },
+  month: { color: '#15211A', fontSize: 17, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  weekday: { width: `${100 / 7}%`, textAlign: 'center', color: '#A3A3A3', fontSize: 12, fontWeight: '700', paddingVertical: 6 },
+  weekday: { width: `${100 / 7}%`, textAlign: 'center', color: '#97A39C', fontSize: 12, fontWeight: '700', paddingVertical: 6 },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   day: { borderRadius: 999 },
-  today: { borderWidth: 1, borderColor: '#111111' },
-  dayActive: { backgroundColor: '#111111', borderColor: '#111111' },
-  dayText: { color: '#111111', fontSize: 15, fontWeight: '600' },
-  dayDisabled: { color: '#D4D4D4' },
+  today: { borderWidth: 1, borderColor: '#0B7A48' },
+  dayActive: { backgroundColor: '#0B7A48', borderColor: '#0B7A48' },
+  dayText: { color: '#15211A', fontSize: 15, fontWeight: '600' },
+  dayDisabled: { color: '#CCD6CF' },
   dayTextActive: { color: '#FFFFFF', fontWeight: '600' },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   clear: { color: '#DC2626', fontSize: 14, fontWeight: '700' },
-  done: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#111111' },
+  done: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#0B7A48' },
   doneText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
 });

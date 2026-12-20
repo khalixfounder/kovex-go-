@@ -159,30 +159,30 @@ export default function RouteEstimate({ origin, destination, language }: RouteEs
   const remainingMinutes = estimatedMinutes % 60;
 
   return (
-    <View style={{ marginTop: 12, padding: 14, borderRadius: 14, backgroundColor: '#F4F4F4' }}>
-      <Text style={{ color: '#111111', fontSize: 15, fontWeight: '600', marginBottom: 6 }}>
+    <View style={{ marginTop: 12, padding: 14, borderRadius: 14, backgroundColor: '#F1F5F2' }}>
+      <Text style={{ color: '#15211A', fontSize: 15, fontWeight: '600', marginBottom: 6 }}>
         {labels.title}
       </Text>
       {loading ? (
-        <Text style={{ color: '#6B6B6B', fontSize: 13 }}>{labels.loading}</Text>
+        <Text style={{ color: '#5D6A62', fontSize: 13 }}>{labels.loading}</Text>
       ) : error ? (
         <Text style={{ color: '#DC2626', fontSize: 13 }}>{error}</Text>
       ) : statistics ? (
         <>
-          <Text style={{ color: '#6B6B6B', fontSize: 14 }}>
+          <Text style={{ color: '#5D6A62', fontSize: 14 }}>
             {labels.distance}: <Text style={{ fontWeight: '600' }}>{(statistics.distanceMeters / 1000).toFixed(1)} km</Text>
           </Text>
-          <Text style={{ color: '#6B6B6B', fontSize: 14, marginTop: 3 }}>
+          <Text style={{ color: '#5D6A62', fontSize: 14, marginTop: 3 }}>
             {labels.duration}: <Text style={{ fontWeight: '600' }}>
               {estimatedMinutes <= 8 * 60
                 ? `~${estimatedHours > 0 ? `${estimatedHours} ${labels.hours} ` : ''}${remainingMinutes} ${labels.minutes}`
                 : `~${estimatedDays} ${labels.days} (${labels.driving}: ${estimatedHours} ${labels.hours} ${remainingMinutes} ${labels.minutes})`}
             </Text>
           </Text>
-          <Text style={{ color: '#6B6B6B', fontSize: 12, marginTop: 6 }}>{labels.note}</Text>
+          <Text style={{ color: '#5D6A62', fontSize: 12, marginTop: 6 }}>{labels.note}</Text>
         </>
       ) : (
-        <Text style={{ color: '#6B6B6B', fontSize: 13 }}>{labels.selectPoints}</Text>
+        <Text style={{ color: '#5D6A62', fontSize: 13 }}>{labels.selectPoints}</Text>
       )}
     </View>
   );

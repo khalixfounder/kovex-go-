@@ -81,7 +81,7 @@ export default function NavMap({ route, position, heading, target, targetColor, 
       layers.current.casing.setLatLngs?.(points);
       layers.current.line.setLatLngs?.(points);
     } else if (points.length > 1) {
-      layers.current.casing = L.polyline(points, { color: '#111111', weight: 11, opacity: 0.35, lineCap: 'round' }).addTo(map);
+      layers.current.casing = L.polyline(points, { color: '#15211A', weight: 11, opacity: 0.35, lineCap: 'round' }).addTo(map);
       layers.current.line = L.polyline(points, { color: '#2563EB', weight: 7, opacity: 1, lineCap: 'round' }).addTo(map);
     }
     if (points.length > 1 && !followRef.current) map.fitBounds(points, { padding: [60, 60] });
@@ -126,7 +126,7 @@ export default function NavMap({ route, position, heading, target, targetColor, 
   }, [position, heading, follow, ready]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#EBEBEB' }}>
+    <View style={{ flex: 1, backgroundColor: '#E3EAE5' }}>
       <View nativeID={id} style={{ flex: 1 }} />
       {!!error && (
         <View style={{ position: 'absolute', top: 120, left: 16, right: 16, padding: 12, borderRadius: 12, backgroundColor: '#FFFFFF' }}>

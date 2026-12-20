@@ -126,11 +126,11 @@ export function loadLeaflet(): Promise<LeafletApi> {
 const MAP_STYLE_ID = 'kovex-map-style';
 const MAP_CSS = `
 .kovex-tiles { filter: saturate(0.2) brightness(1.04) contrast(0.95); }
-.leaflet-container { background: #F4F4F4; font-family: inherit; }
+.leaflet-container { background: #F1F5F2; font-family: inherit; }
 .leaflet-bar { border: none !important; border-radius: 12px !important; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.12) !important; }
-.leaflet-bar a { width: 36px !important; height: 36px !important; line-height: 36px !important; color: #111111 !important; border-bottom: 1px solid #EBEBEB !important; font-weight: 500; }
-.leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,0.75) !important; color: #6B6B6B !important; }
-.leaflet-control-attribution a { color: #6B6B6B !important; }
+.leaflet-bar a { width: 36px !important; height: 36px !important; line-height: 36px !important; color: #15211A !important; border-bottom: 1px solid #E3EAE5 !important; font-weight: 500; }
+.leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,0.75) !important; color: #5D6A62 !important; }
+.leaflet-control-attribution a { color: #5D6A62 !important; }
 .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); }
 .kovex-pin { background: none; border: none; }
 `;
@@ -149,9 +149,9 @@ export function addOpenStreetMapTiles(leaflet: LeafletApi, map: LeafletMap) {
 }
 
 /** A small round pin: a coloured dot in a white ring. */
-export function pinIcon(leaflet: LeafletApi, color = '#111111', label?: string) {
+export function pinIcon(leaflet: LeafletApi, color = '#15211A', label?: string) {
   const tag = label
-    ? `<div style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:8px;background:#111111;color:#fff;font:600 11px/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)">${label.replace(/[<>&]/g, '')}</div>`
+    ? `<div style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:8px;background:#fff;color:#15211A;border:1px solid #E3EAE5;font:700 11px/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 2px 8px rgba(21,33,26,.18)">${label.replace(/[<>&]/g, '')}</div>`
     : '';
   return leaflet.divIcon({
     className: 'kovex-pin',

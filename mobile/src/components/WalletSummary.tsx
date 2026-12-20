@@ -27,11 +27,11 @@ export default function WalletSummary({ language, entries, onOpenWallet, onOpenE
   const month = summarize(entries, [], currency, 'month');
   return (
     <View style={styles.shadow}>
-      <View style={[styles.card, { backgroundColor: '#111111' }]}>
+      <View style={[styles.card, { backgroundColor: '#075C36' }]}>
         <Pressable onPress={onOpenWallet} accessibilityRole="button" accessibilityLabel={copy.wallet[lang]} style={styles.main}>
         <View style={styles.head}>
           <View style={styles.badge}>
-            <MaterialCommunityIcons name="wallet" size={15} color="#B45309" />
+            <MaterialCommunityIcons name="wallet" size={15} color="#FFFFFF" />
             <Text style={styles.badgeText}>{copy.wallet[lang]}</Text>
           </View>
           <View style={styles.more}>
@@ -54,7 +54,7 @@ export default function WalletSummary({ language, entries, onOpenWallet, onOpenE
         </View>
         </Pressable>
         <Pressable onPress={onOpenExpenses} style={styles.expense} accessibilityRole="button" accessibilityLabel={copy.expenses[lang]}>
-          <MaterialCommunityIcons name="receipt-text-outline" size={16} color="#111111" />
+          <MaterialCommunityIcons name="receipt-text-outline" size={16} color="#15211A" />
           <Text style={styles.expenseText}>{copy.expenses[lang]}</Text>
         </Pressable>
       </View>
@@ -65,7 +65,7 @@ export default function WalletSummary({ language, entries, onOpenWallet, onOpenE
 const styles = StyleSheet.create({
   shadow: { marginBottom: 16, borderRadius: 16, ...Platform.select<object>({
     web: { boxShadow: '0 10px 30px rgba(0,0,0,0.35)' },
-    default: { shadowColor: '#111111', shadowOpacity: 0.35, shadowRadius: 15, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+    default: { shadowColor: '#15211A', shadowOpacity: 0.35, shadowRadius: 15, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
   }) },
   card: { borderRadius: 16, overflow: 'hidden' },
   main: { padding: 18, paddingRight: 130 },
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
   cell: { flexShrink: 1 },
   cellLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '700' },
   cellValue: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', marginTop: 1 },
-  owed: { color: '#EBEBEB' },
+  owed: { color: '#E3EAE5' },
   divider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' },
   expense: { position: 'absolute', right: 18, bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: '#FFFFFF' },
-  expenseText: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  expenseText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
 });

@@ -57,7 +57,7 @@ export default function MarketplaceMap({ loads, onSelect }: Props) {
           const marker = leaflet.marker([point.latitude, point.longitude], {
             title: `${point.title} · ${point.description}`,
             alt: point.title,
-            icon: pinIcon(leaflet, '#111111', point.description),
+            icon: pinIcon(leaflet, '#0B7A48', point.description),
           }).addTo(map!);
           marker.on('click', () => onSelectRef.current(point.id));
         });
@@ -81,11 +81,11 @@ export default function MarketplaceMap({ loads, onSelect }: Props) {
   }, [id, signature]);
 
   return (
-    <View style={{ flex: 1, minHeight: 280, backgroundColor: '#EBEBEB' }}>
+    <View style={{ flex: 1, minHeight: 280, backgroundColor: '#E3EAE5' }}>
       <View nativeID={id} style={{ flex: 1, minHeight: 280 }} />
       {(loading || !!mapError) && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: mapError ? '#DC2626' : '#6B6B6B', fontWeight: '700' }}>
+          <Text style={{ color: mapError ? '#DC2626' : '#5D6A62', fontWeight: '700' }}>
             {mapError || 'Xarita yuklanmoqda…'}
           </Text>
         </View>

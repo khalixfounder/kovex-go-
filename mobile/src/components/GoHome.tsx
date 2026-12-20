@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimen
 import LocationMap from './LocationMap';
 import MarketplaceMap from './MarketplaceMap';
 import SwipeToAccept from './SwipeToAccept';
+import VehicleArt, { type VehicleKind } from './VehicleArt';
 import type { LocationPoint } from './locationTypes';
 
 // Map-first home screen in KoveX's own style: a full-width map, a floating
@@ -123,7 +124,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
 
         {role === 'driver' && balance && (
           <Pressable onPress={balance.onPress} style={styles.balancePill} accessibilityRole="button" accessibilityLabel={`${copy.today[lang]}: ${balance.text}`}>
-            <View style={styles.balanceIcon}><MaterialCommunityIcons name="wallet" size={16} color="#B45309" /></View>
+            <View style={styles.balanceIcon}><MaterialCommunityIcons name="wallet" size={16} color="#FFFFFF" /></View>
             <View>
               <Text style={styles.balanceLabel}>{copy.today[lang]}</Text>
               <Text style={styles.balanceValue}>{balance.text}</Text>
@@ -166,7 +167,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                 </Pressable>
               </View>
               <View style={styles.routeAction}>
-                <MaterialCommunityIcons name="magnify" size={20} color="#2563EB" />
+                <MaterialCommunityIcons name="magnify" size={20} color="#0B7A48" />
               </View>
             </View>
 
@@ -182,7 +183,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                   >
-                    <MaterialCommunityIcons name={active ? 'check-circle' : 'map-marker-outline'} size={15} color={active ? '#FFFFFF' : '#2563EB'} />
+                    <MaterialCommunityIcons name={active ? 'check-circle' : 'map-marker-outline'} size={15} color={active ? '#FFFFFF' : '#0B7A48'} />
                     <Text style={[styles.chipText, active && styles.chipTextActive]}>{shortCity(place.label)}</Text>
                   </Pressable>
                 );
@@ -203,8 +204,8 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                     accessibilityState={{ selected: active }}
                   >
                     {item.badge && <Text style={styles.badge}>{item.badge[lang]}</Text>}
-                    <View style={[styles.tariffIcon, active && styles.tariffIconActive]}>
-                      <MaterialCommunityIcons name={item.icon} size={34} color={active ? '#FFFFFF' : '#111111'} />
+                    <View style={styles.tariffIcon}>
+                      <VehicleArt kind={item.id as VehicleKind} width={96} />
                     </View>
                     <Text style={styles.tariffTitle} numberOfLines={1}>{item.title[lang]}</Text>
                     <Text style={styles.tariffCapacity} numberOfLines={1}>{item.capacity[lang]}</Text>
@@ -214,7 +215,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
             </ScrollView>
 
             <Pressable onPress={() => onPost(vehicle, destination)} accessibilityRole="button" accessibilityLabel={copy.post[lang]} style={styles.ctaShadow}>
-              <View style={[styles.cta, { backgroundColor: '#111111' }]}>
+              <View style={[styles.cta, { backgroundColor: '#0B7A48' }]}>
                 <View style={styles.ctaTexts}>
                   <Text style={styles.ctaText}>{copy.post[lang]}</Text>
                   <Text style={styles.ctaSub} numberOfLines={1}>
@@ -222,7 +223,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                   </Text>
                 </View>
                 <View style={styles.ctaArrow}>
-                  <MaterialCommunityIcons name="arrow-right" size={22} color="#111111" />
+                  <MaterialCommunityIcons name="arrow-right" size={22} color="#15211A" />
                 </View>
               </View>
             </Pressable>
@@ -238,14 +239,14 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
             <Text style={styles.title}>{copy.driverTitle[lang]}</Text>
             {activeTrip ? (
               <Pressable onPress={activeTrip.onOpen} accessibilityRole="button" accessibilityLabel={copy.tripOpen[lang]} style={styles.ctaShadow}>
-                <View style={[styles.cta, { backgroundColor: '#111111' }]}>
+                <View style={[styles.cta, { backgroundColor: '#0B7A48' }]}>
                   <MaterialCommunityIcons name="navigation-variant" size={26} color="#FFFFFF" style={styles.onlineIcon} />
                   <View style={styles.ctaTexts}>
                     <Text style={styles.ctaText}>{copy.tripOpen[lang]}</Text>
                     <Text style={styles.ctaSub} numberOfLines={1}>{copy.tripActive[lang]} · {activeTrip.route} · {copy.tripStages[lang][Math.min(activeTrip.stage, 3)]}</Text>
                   </View>
                   <View style={styles.ctaArrow}>
-                    <MaterialCommunityIcons name="arrow-right" size={22} color="#111111" />
+                    <MaterialCommunityIcons name="arrow-right" size={22} color="#15211A" />
                   </View>
                 </View>
               </Pressable>
@@ -274,10 +275,10 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
             )}
             <Pressable onPress={onOpenLoads} style={styles.search} accessibilityRole="button" accessibilityLabel={copy.driverSearch[lang]}>
               <View style={styles.searchIcon}>
-                <MaterialCommunityIcons name="magnify" size={20} color="#FFFFFF" />
+                <MaterialCommunityIcons name="magnify" size={20} color="#0B7A48" />
               </View>
               <Text style={styles.searchText}>{copy.driverSearch[lang]}</Text>
-              <MaterialCommunityIcons name="tune-variant" size={20} color="#6B6B6B" />
+              <MaterialCommunityIcons name="tune-variant" size={20} color="#5D6A62" />
             </Pressable>
 
             <View style={styles.listHeader}>
@@ -301,7 +302,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                 </View>
                 <View style={styles.loadPriceBox}>
                   <Text style={styles.loadPrice} numberOfLines={1}>{load.price}</Text>
-                  <MaterialCommunityIcons name="chevron-right" size={20} color="#A3A3A3" />
+                  <MaterialCommunityIcons name="chevron-right" size={20} color="#97A39C" />
                 </View>
               </Pressable>
             ))}
@@ -316,7 +317,7 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
 function TrustItem({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={styles.trustItem}>
-      <MaterialCommunityIcons name={icon} size={16} color="#15803D" />
+      <MaterialCommunityIcons name={icon} size={16} color="#0B7A48" />
       <Text style={styles.trustText} numberOfLines={2}>{text}</Text>
     </View>
   );
@@ -330,61 +331,60 @@ const glassBlur = Platform.select<object>({ web: { backdropFilter: 'blur(14px)' 
 
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -20, marginTop: -16, marginBottom: 18 },
-  map: { width: '100%', backgroundColor: '#EBEBEB', overflow: 'hidden' },
+  map: { width: '100%', backgroundColor: '#E3EAE5', overflow: 'hidden' },
   topBar: { position: 'absolute', top: 14, left: 56, right: 14, zIndex: 1100, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   glass: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 16, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', ...glassBlur, ...shadow(0.14, 12, 6) },
   logo: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   logoText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', fontStyle: 'italic' },
   glassText: { flexShrink: 1 },
-  glassHello: { color: '#6B6B6B', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
-  glassName: { color: '#111111', fontSize: 15, fontWeight: '700' },
+  glassHello: { color: '#5D6A62', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  glassName: { color: '#15211A', fontSize: 15, fontWeight: '700' },
   avatarRing: { borderRadius: 16, ...shadow(0.2, 10, 5) },
   avatarGradient: { width: 50, height: 50, borderRadius: 25, padding: 2.5 },
-  avatar: { flex: 1, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4', borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
+  avatar: { flex: 1, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2', borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
   avatarImage: { width: '100%', height: '100%' },
-  avatarText: { color: '#111111', fontSize: 18, fontWeight: '700' },
-  mapChip: { position: 'absolute', left: 14, bottom: 42, zIndex: 1100, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.82)', ...glassBlur },
-  balancePill: { position: 'absolute', top: 14, right: 14, zIndex: 1100, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#111111', ...shadow(0.3, 10, 5) },
+  avatarText: { color: '#15211A', fontSize: 18, fontWeight: '700' },
+  mapChip: { position: 'absolute', left: 14, bottom: 42, zIndex: 1100, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', ...glassBlur },
+  balancePill: { position: 'absolute', top: 14, right: 14, zIndex: 1100, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#0B7A48', ...shadow(0.3, 10, 5) },
   balanceIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   balanceLabel: { color: 'rgba(255,255,255,0.65)', fontSize: 10, fontWeight: '700' },
   balanceValue: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#15803D' },
-  mapChipText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#0B7A48' },
+  mapChipText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
 
   sheet: { marginTop: -28, zIndex: 1200, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 22, gap: 14, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF', ...shadow(0.12, 18, -8) },
-  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#EBEBEB' },
-  title: { color: '#111111', fontSize: 24, fontWeight: '700', letterSpacing: -0.5 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#E3EAE5' },
+  title: { color: '#15211A', fontSize: 24, fontWeight: '700', letterSpacing: -0.5 },
 
-  routeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 12, borderRadius: 16, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
+  routeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 12, borderRadius: 16, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
   timeline: { alignItems: 'center', paddingVertical: 22 },
   timelineDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: '#FFFFFF', ...shadow(0.15, 3, 1) },
-  timelineLine: { width: 2, height: 34, marginVertical: 3, backgroundColor: '#D4D4D4', borderRadius: 1 },
-  dotFrom: { backgroundColor: '#15803D' },
-  dotTo: { backgroundColor: '#111111' },
+  timelineLine: { width: 2, height: 34, marginVertical: 3, backgroundColor: '#CCD6CF', borderRadius: 1 },
+  dotFrom: { backgroundColor: '#0B7A48' },
+  dotTo: { backgroundColor: '#0B7A48' },
   routeFields: { flex: 1, minWidth: 0 },
   routeRow: { justifyContent: 'center', minHeight: 54 },
-  routeLabel: { color: '#A3A3A3', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
-  routeValue: { color: '#111111', fontSize: 15, fontWeight: '700', marginTop: 2 },
-  routeMuted: { color: '#6B6B6B', fontWeight: '600' },
+  routeLabel: { color: '#97A39C', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
+  routeValue: { color: '#15211A', fontSize: 15, fontWeight: '700', marginTop: 2 },
+  routeMuted: { color: '#5D6A62', fontWeight: '600' },
   routeTo: { fontSize: 17, fontWeight: '700' },
-  routeDivider: { height: 1, backgroundColor: '#EBEBEB' },
+  routeDivider: { height: 1, backgroundColor: '#E3EAE5' },
   routeAction: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', ...shadow(0.08, 6, 2) },
 
-  sectionLabel: { color: '#111111', fontSize: 15, fontWeight: '700' },
+  sectionLabel: { color: '#15211A', fontSize: 15, fontWeight: '700' },
   chips: { gap: 8, paddingRight: 4 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  chipActive: { backgroundColor: '#111111', borderColor: '#111111' },
-  chipText: { color: '#111111', fontSize: 13, fontWeight: '600' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  chipActive: { backgroundColor: '#0B7A48', borderColor: '#0B7A48' },
+  chipText: { color: '#15211A', fontSize: 13, fontWeight: '600' },
   chipTextActive: { color: '#FFFFFF' },
 
   tariffs: { gap: 10, paddingRight: 4, paddingTop: 10, paddingBottom: 6, paddingLeft: 2 },
-  tariff: { width: 124, gap: 2, padding: 10, borderRadius: 12, borderWidth: 1.5, borderColor: '#EBEBEB', backgroundColor: '#FFFFFF' },
-  tariffActive: { borderColor: '#111111' },
-  tariffIcon: { height: 56, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4', marginBottom: 6 },
-  tariffIconActive: { backgroundColor: '#111111' },
-  tariffTitle: { color: '#111111', fontSize: 14, fontWeight: '700' },
-  tariffCapacity: { color: '#6B6B6B', fontSize: 12, fontWeight: '600' },
-  badge: { position: 'absolute', top: -10, right: 10, zIndex: 2, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#111111', color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
+  tariff: { width: 124, gap: 2, padding: 10, borderRadius: 12, borderWidth: 1.5, borderColor: '#E3EAE5', backgroundColor: '#FFFFFF' },
+  tariffActive: { borderColor: '#0B7A48' },
+  tariffIcon: { height: 56, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2', marginBottom: 6 },
+  tariffTitle: { color: '#15211A', fontSize: 14, fontWeight: '700' },
+  tariffCapacity: { color: '#5D6A62', fontSize: 12, fontWeight: '600' },
+  badge: { position: 'absolute', top: -10, right: 10, zIndex: 2, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#0B7A48', color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
 
   ctaShadow: { borderRadius: 16, ...shadow(0.32, 14, 8, '0, 0, 0') },
   cta: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingLeft: 22, paddingRight: 10, borderRadius: 16 },
@@ -395,38 +395,38 @@ const styles = StyleSheet.create({
 
   onlineIcon: { marginRight: 12 },
   onlineBlock: { gap: 10 },
-  onlineStatus: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  onlineCard: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingLeft: 16, paddingRight: 10, borderRadius: 16, backgroundColor: '#F4F4F4', borderWidth: 1.5, borderColor: '#EBEBEB' },
-  onlinePulse: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EBEBEB' },
-  onlineDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#15803D' },
-  onlineTitle: { color: '#15803D', fontSize: 17, fontWeight: '700' },
-  onlineSub: { color: '#15803D', fontSize: 12, fontWeight: '600', marginTop: 1 },
-  onlineStop: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F4F4F4' },
-  onlineStopText: { color: '#15803D', fontSize: 13, fontWeight: '700' },
+  onlineStatus: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  onlineCard: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingLeft: 16, paddingRight: 10, borderRadius: 16, backgroundColor: '#F1F5F2', borderWidth: 1.5, borderColor: '#E3EAE5' },
+  onlinePulse: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3EAE5' },
+  onlineDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#0B7A48' },
+  onlineTitle: { color: '#0B7A48', fontSize: 17, fontWeight: '700' },
+  onlineSub: { color: '#0B7A48', fontSize: 12, fontWeight: '600', marginTop: 1 },
+  onlineStop: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F1F5F2' },
+  onlineStopText: { color: '#0B7A48', fontSize: 13, fontWeight: '700' },
   trust: { flexDirection: 'row', gap: 8 },
-  trustItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 14, backgroundColor: '#F4F4F4' },
-  trustText: { flex: 1, color: '#15803D', fontSize: 11, fontWeight: '600' },
+  trustItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 14, backgroundColor: '#F1F5F2' },
+  trustText: { flex: 1, color: '#0B7A48', fontSize: 11, fontWeight: '600' },
 
-  search: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingLeft: 8, paddingRight: 16, borderRadius: 12, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  searchIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111111' },
-  searchText: { flex: 1, color: '#111111', fontSize: 15, fontWeight: '600' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingLeft: 8, paddingRight: 16, borderRadius: 12, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  searchIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F3EA' },
+  searchText: { flex: 1, color: '#15211A', fontSize: 15, fontWeight: '600' },
   stats: { flexDirection: 'row', gap: 10 },
   statCard: { flex: 1, gap: 2, padding: 16, borderRadius: 12 },
-  statCardLight: { backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#F4F4F4' },
+  statCardLight: { backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#F1F5F2' },
   statValueLight: { color: '#FFFFFF', fontSize: 26, fontWeight: '700', marginTop: 6 },
   statLabelLight: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700' },
-  statValue: { color: '#111111', fontSize: 20, fontWeight: '700', marginTop: 8 },
-  statLabel: { color: '#15803D', fontSize: 12, fontWeight: '700' },
+  statValue: { color: '#15211A', fontSize: 20, fontWeight: '700', marginTop: 8 },
+  statLabel: { color: '#0B7A48', fontSize: 12, fontWeight: '700' },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  link: { color: '#2563EB', fontSize: 14, fontWeight: '600' },
-  empty: { color: '#6B6B6B', fontSize: 14 },
-  loadCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', ...shadow(0.05, 8, 3) },
+  link: { color: '#0B7A48', fontSize: 14, fontWeight: '600' },
+  empty: { color: '#5D6A62', fontSize: 14 },
+  loadCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', ...shadow(0.05, 8, 3) },
   loadTimeline: { alignItems: 'center' },
   smallDot: { width: 10, height: 10, borderRadius: 5 },
-  smallLine: { width: 2, height: 16, marginVertical: 2, backgroundColor: '#D4D4D4' },
+  smallLine: { width: 2, height: 16, marginVertical: 2, backgroundColor: '#CCD6CF' },
   loadTexts: { flex: 1, minWidth: 0, gap: 2 },
-  loadCity: { color: '#111111', fontSize: 14, fontWeight: '600' },
-  loadCargo: { color: '#6B6B6B', fontSize: 12, marginTop: 2 },
+  loadCity: { color: '#15211A', fontSize: 14, fontWeight: '600' },
+  loadCargo: { color: '#5D6A62', fontSize: 12, marginTop: 2 },
   loadPriceBox: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  loadPrice: { color: '#15803D', fontSize: 16, fontWeight: '700' },
+  loadPrice: { color: '#0B7A48', fontSize: 16, fontWeight: '700' },
 });

@@ -245,11 +245,11 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
     return (
       <View style={styles.sheet}>
         <Pressable onPress={() => setEditing(null)} style={styles.back} accessibilityRole="button">
-          <MaterialCommunityIcons name="arrow-left" size={20} color="#111111" />
+          <MaterialCommunityIcons name="arrow-left" size={20} color="#15211A" />
           <Text style={styles.backText}>{copy.back[lang]}</Text>
         </Pressable>
         <View style={styles.editorHead}>
-          <View style={styles.icon}><MaterialCommunityIcons name={(kind?.icon ?? 'file-document-outline') as keyof typeof MaterialCommunityIcons.glyphMap} size={22} color="#111111" /></View>
+          <View style={styles.icon}><MaterialCommunityIcons name={(kind?.icon ?? 'file-document-outline') as keyof typeof MaterialCommunityIcons.glyphMap} size={22} color="#15211A" /></View>
           {kind ? (
             <Text style={styles.editorTitle}>{kind.title[lang]}</Text>
           ) : (
@@ -257,7 +257,7 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
               value={customTitle}
               onChangeText={(title) => setValues({ ...values, title })}
               placeholder={copy.otherTitle[lang]}
-              placeholderTextColor="#A3A3A3"
+              placeholderTextColor="#97A39C"
               style={[styles.input, styles.flex]}
             />
           )}
@@ -302,7 +302,7 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
                   value={value}
                   onChangeText={(text) => setValues({ ...values, [field.key]: 'normalize' in field && field.normalize ? field.normalize(text) : text })}
                   placeholder={'placeholder' in field ? field.placeholder : undefined}
-                  placeholderTextColor="#A3A3A3"
+                  placeholderTextColor="#97A39C"
                   autoCapitalize="characters"
                   autoCorrect={false}
                   keyboardType={'keyboard' in field && field.keyboard === 'number-pad' ? 'number-pad' : 'default'}
@@ -338,11 +338,11 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
           {editing.files.length < MAX_FILES && (
             <>
               <Pressable onPress={() => void addPhoto('camera')} style={styles.addTile} accessibilityRole="button">
-                <MaterialCommunityIcons name="camera-outline" size={22} color="#111111" />
+                <MaterialCommunityIcons name="camera-outline" size={22} color="#15211A" />
                 <Text style={styles.addTileText}>{copy.camera[lang]}</Text>
               </Pressable>
               <Pressable onPress={() => void addPhoto('gallery')} style={styles.addTile} accessibilityRole="button">
-                <MaterialCommunityIcons name="image-outline" size={22} color="#111111" />
+                <MaterialCommunityIcons name="image-outline" size={22} color="#15211A" />
                 <Text style={styles.addTileText}>{copy.gallery[lang]}</Text>
               </Pressable>
             </>
@@ -384,7 +384,7 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
     const info = status(kind, document);
     return (
       <Pressable key={key} onPress={() => (document && !kind ? (setEditing(document), setValues(valuesOf(document)), setTouched(false)) : open(kind))} style={styles.row} accessibilityRole="button">
-        <View style={styles.icon}><MaterialCommunityIcons name={(kind?.icon ?? 'file-document-outline') as keyof typeof MaterialCommunityIcons.glyphMap} size={21} color="#111111" /></View>
+        <View style={styles.icon}><MaterialCommunityIcons name={(kind?.icon ?? 'file-document-outline') as keyof typeof MaterialCommunityIcons.glyphMap} size={21} color="#15211A" /></View>
         <View style={styles.rowText}>
           <Text style={styles.rowTitle} numberOfLines={1}>{kind ? kind.title[lang] : document?.title}</Text>
           <View style={styles.statusRow}>
@@ -392,7 +392,7 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
             <Text style={[styles.rowStatus, info.tone]} numberOfLines={1}>{info.text}</Text>
           </View>
         </View>
-        <MaterialCommunityIcons name={document ? 'chevron-right' : 'plus'} size={22} color={document ? '#A3A3A3' : '#111111'} />
+        <MaterialCommunityIcons name={document ? 'chevron-right' : 'plus'} size={22} color={document ? '#97A39C' : '#0B7A48'} />
       </Pressable>
     );
   };
@@ -422,7 +422,7 @@ export default function ProfileDocuments({ role, language, documents, onSave }: 
         </View>
       )}
       <Pressable onPress={() => open(null)} style={styles.addOther} accessibilityRole="button">
-        <MaterialCommunityIcons name="plus" size={18} color="#111111" />
+        <MaterialCommunityIcons name="plus" size={18} color="#15211A" />
         <Text style={styles.addOtherText}>{copy.other[lang]}</Text>
       </Pressable>
     </View>
@@ -433,50 +433,50 @@ const styles = StyleSheet.create({
   wrap: { gap: 14 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  title: { color: '#111111', fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
-  counter: { color: '#6B6B6B', fontSize: 15, fontWeight: '600' },
-  track: { height: 4, borderRadius: 2, backgroundColor: '#EBEBEB', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#111111' },
-  note: { color: '#6B6B6B', fontSize: 12, lineHeight: 17 },
+  title: { color: '#15211A', fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
+  counter: { color: '#5D6A62', fontSize: 15, fontWeight: '600' },
+  track: { height: 4, borderRadius: 2, backgroundColor: '#E3EAE5', overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: '#0B7A48' },
+  note: { color: '#5D6A62', fontSize: 12, lineHeight: 17 },
   group: { gap: 8 },
-  groupTitle: { color: '#6B6B6B', fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginLeft: 4 },
-  groupCard: { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F4F4F4' },
-  icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4' },
+  groupTitle: { color: '#5D6A62', fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginLeft: 4 },
+  groupCard: { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F1F5F2' },
+  icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },
   rowText: { flex: 1, minWidth: 0 },
-  rowTitle: { color: '#111111', fontSize: 15, fontWeight: '600' },
+  rowTitle: { color: '#15211A', fontSize: 15, fontWeight: '600' },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   rowStatus: { flex: 1, fontSize: 12, fontWeight: '500' },
-  statusMissing: { color: '#A3A3A3' },
-  statusOk: { color: '#15803D' },
+  statusMissing: { color: '#97A39C' },
+  statusOk: { color: '#0B7A48' },
   statusSoon: { color: '#B45309' },
   statusExpired: { color: '#DC2626' },
-  addOther: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 14, backgroundColor: '#F4F4F4' },
-  addOtherText: { color: '#111111', fontSize: 14, fontWeight: '600' },
+  addOther: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 14, backgroundColor: '#F1F5F2' },
+  addOtherText: { color: '#15211A', fontSize: 14, fontWeight: '600' },
 
   sheet: { gap: 14 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
-  backText: { color: '#111111', fontSize: 14, fontWeight: '600' },
+  backText: { color: '#15211A', fontSize: 14, fontWeight: '600' },
   editorHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  editorTitle: { flex: 1, color: '#111111', fontSize: 20, fontWeight: '700', letterSpacing: -0.3 },
+  editorTitle: { flex: 1, color: '#15211A', fontSize: 20, fontWeight: '700', letterSpacing: -0.3 },
   field: { gap: 6 },
-  label: { color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
-  input: { minHeight: 50, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#EBEBEB', backgroundColor: '#FFFFFF', color: '#111111', fontSize: 16, fontWeight: '500', letterSpacing: 0.5 },
+  label: { color: '#5D6A62', fontSize: 13, fontWeight: '600' },
+  input: { minHeight: 50, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#E3EAE5', backgroundColor: '#FFFFFF', color: '#15211A', fontSize: 16, fontWeight: '500', letterSpacing: 0.5 },
   inputError: { borderColor: '#DC2626' },
   error: { color: '#DC2626', fontSize: 12 },
-  hint: { color: '#6B6B6B', fontSize: 12 },
+  hint: { color: '#5D6A62', fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minWidth: 48, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#EBEBEB', backgroundColor: '#FFFFFF' },
-  chipOn: { backgroundColor: '#111111', borderColor: '#111111' },
-  chipText: { color: '#111111', fontSize: 14, fontWeight: '600' },
+  chip: { minWidth: 48, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E3EAE5', backgroundColor: '#FFFFFF' },
+  chipOn: { backgroundColor: '#0B7A48', borderColor: '#0B7A48' },
+  chipText: { color: '#15211A', fontSize: 14, fontWeight: '600' },
   chipTextOn: { color: '#FFFFFF' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   thumbWrap: { width: 96, height: 96 },
-  thumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: '#F4F4F4' },
+  thumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: '#F1F5F2' },
   thumbRemove: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)' },
-  addTile: { width: 96, height: 96, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#F4F4F4' },
-  addTileText: { color: '#111111', fontSize: 12, fontWeight: '600' },
-  primary: { minHeight: 54, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111111', marginTop: 4 },
+  addTile: { width: 96, height: 96, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#F1F5F2' },
+  addTileText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
+  primary: { minHeight: 54, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B7A48', marginTop: 4 },
   primaryText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   disabled: { opacity: 0.5 },
   danger: { alignItems: 'center', justifyContent: 'center', minHeight: 44 },

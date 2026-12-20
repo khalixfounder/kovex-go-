@@ -1,16 +1,21 @@
-// The app's whole palette. Neutrals carry the interface; blue is the one
-// brand accent; green means money and success, red means errors, amber only
-// warns that something is about to expire. Nothing else.
+// The app's whole palette. Road-sign green is the brand: primary buttons,
+// selected states, money and success. Text is a green-tinted near-black, and
+// the greys carry a faint green tint so the whole screen reads as one family.
+// Maps keep a blue route (drivers expect it, and green would vanish into
+// parks). Red means errors and SOS; amber only warns.
 export const colors = {
-  ink: '#111111',
-  ink2: '#6B6B6B',
-  ink3: '#A3A3A3',
-  lineStrong: '#D4D4D4',
-  line: '#EBEBEB',
-  fill: '#F4F4F4',
+  brand: '#0B7A48',
+  brandDeep: '#075C36',
+  brandSoft: '#E5F3EA',
+  ink: '#15211A',
+  ink2: '#5D6A62',
+  ink3: '#97A39C',
+  lineStrong: '#CCD6CF',
+  line: '#E3EAE5',
+  fill: '#F1F5F2',
   white: '#FFFFFF',
-  accent: '#2563EB',
-  success: '#15803D',
+  route: '#2563EB',
+  success: '#0B7A48',
   danger: '#DC2626',
   warning: '#B45309',
 } as const;

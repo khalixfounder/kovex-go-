@@ -120,7 +120,7 @@ export default function MapPicker({ value, onSelect }: Props) {
       {!!mapError && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
           <Text style={{ color: '#DC2626', fontWeight: '700' }}>{mapError}</Text>
-          {value && <Text style={{ color: '#6B6B6B', marginTop: 6 }}>{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</Text>}
+          {value && <Text style={{ color: '#5D6A62', marginTop: 6 }}>{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</Text>}
         </View>
       )}
     </View>
@@ -128,7 +128,7 @@ export default function MapPicker({ value, onSelect }: Props) {
 }
 
 const styles = {
-  container: { flex: 1, minHeight: 280, backgroundColor: '#EBEBEB' },
+  container: { flex: 1, minHeight: 280, backgroundColor: '#E3EAE5' },
   map: { flex: 1, minHeight: 280 },
   zoomControls: {
     position: 'absolute',
@@ -137,15 +137,15 @@ const styles = {
     overflow: 'hidden',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#D4D4D4',
+    borderColor: '#CCD6CF',
     backgroundColor: '#FFFFFF',
-    shadowColor: '#111111',
+    shadowColor: '#15211A',
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
   zoomButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
-  zoomButtonText: { color: '#111111', fontSize: 26, lineHeight: 30, fontWeight: '700' },
-  zoomDivider: { height: 1, backgroundColor: '#EBEBEB' },
+  zoomButtonText: { color: '#15211A', fontSize: 26, lineHeight: 30, fontWeight: '700' },
+  zoomDivider: { height: 1, backgroundColor: '#E3EAE5' },
 } as const;

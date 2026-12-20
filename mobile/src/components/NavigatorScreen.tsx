@@ -104,7 +104,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
   const routeSerial = useRef(0);
 
   const target = stage <= 1 ? trip?.originPoint ?? null : trip?.destinationPoint ?? null;
-  const targetColor = stage <= 1 ? '#15803D' : '#111111';
+  const targetColor = stage <= 1 ? '#0B7A48' : '#15211A';
   const hasTrip = Boolean(trip);
   const position = useMemo<Coord | null>(
     () => demoPos ?? gps ?? (fallbackStart ? { latitude: fallbackStart.latitude, longitude: fallbackStart.longitude } : hasTrip ? TASHKENT : null),
@@ -302,7 +302,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         )}
 
         {stage !== 1 && stage < 3 && (
-          <View style={[styles.banner, { backgroundColor: '#111111' }]}>
+          <View style={[styles.banner, { backgroundColor: '#0B7A48' }]}>
             <View style={styles.bannerIcon}>
               <MaterialCommunityIcons name={(near ? 'flag-checkered' : maneuverIcon(nextStep)) as IconName} size={38} color="#FFFFFF" />
             </View>
@@ -331,7 +331,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         {stage < 3 && (
           <View style={styles.sideButtons}>
             <Pressable onPress={onClose} style={styles.roundButton} accessibilityRole="button" accessibilityLabel={copy.close[lang]}>
-              <MaterialCommunityIcons name="close" size={22} color="#111111" />
+              <MaterialCommunityIcons name="close" size={22} color="#15211A" />
             </Pressable>
             <Pressable
               onPress={() => setVoiceOn((value) => !value)}
@@ -339,11 +339,11 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
               accessibilityRole="button"
               accessibilityLabel={voiceOn ? copy.voiceOn[lang] : copy.voiceOff[lang]}
             >
-              <MaterialCommunityIcons name={voiceOn ? 'volume-high' : 'volume-off'} size={22} color={voiceOn ? '#2563EB' : '#A3A3A3'} />
+              <MaterialCommunityIcons name={voiceOn ? 'volume-high' : 'volume-off'} size={22} color={voiceOn ? '#0B7A48' : '#97A39C'} />
             </Pressable>
             {!follow && (
               <Pressable onPress={() => setFollow(true)} style={styles.roundButton} accessibilityRole="button" accessibilityLabel={copy.recenter[lang]}>
-                <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#2563EB" />
+                <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#0B7A48" />
               </Pressable>
             )}
           </View>
@@ -352,7 +352,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         <View style={[styles.panel, stage >= 3 && styles.panelDone]}>
           {stage >= 3 ? (
             <View style={styles.done}>
-              <View style={[styles.doneBadge, { backgroundColor: '#15803D' }]}>
+              <View style={[styles.doneBadge, { backgroundColor: '#0B7A48' }]}>
                 <MaterialCommunityIcons name="check-bold" size={44} color="#FFFFFF" />
               </View>
               <Text style={styles.doneTitle}>{copy.delivered[lang]}</Text>
@@ -367,9 +367,9 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
           ) : (
             <>
               <View style={styles.stageRow}>
-                <View style={[styles.stageChip, { backgroundColor: stage <= 1 ? '#F4F4F4' : '#F4F4F4' }]}>
-                  <MaterialCommunityIcons name={stageIcon} size={16} color={stage <= 1 ? '#15803D' : '#B45309'} />
-                  <Text style={[styles.stageText, { color: stage <= 1 ? '#15803D' : '#B45309' }]}>{stageTitle}</Text>
+                <View style={[styles.stageChip, { backgroundColor: stage <= 1 ? '#F1F5F2' : '#F1F5F2' }]}>
+                  <MaterialCommunityIcons name={stageIcon} size={16} color={stage <= 1 ? '#0B7A48' : '#B45309'} />
+                  <Text style={[styles.stageText, { color: stage <= 1 ? '#0B7A48' : '#B45309' }]}>{stageTitle}</Text>
                 </View>
                 <View style={styles.steps}>
                   {[0, 1, 2].map((index) => (
@@ -419,19 +419,19 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
               <View style={styles.tools}>
                 {stage !== 1 && (
                   <Pressable onPress={openExternal} style={styles.tool} accessibilityRole="button">
-                    <MaterialCommunityIcons name="open-in-new" size={18} color="#2563EB" />
+                    <MaterialCommunityIcons name="open-in-new" size={18} color="#0B7A48" />
                     <Text style={styles.toolText}>{copy.external[lang]}</Text>
                   </Pressable>
                 )}
                 {__DEV__ && stage === 1 && !arrival.ok && target && (
                   <Pressable onPress={() => setDemoPos({ latitude: target.latitude, longitude: target.longitude })} style={styles.tool} accessibilityRole="button">
-                    <MaterialCommunityIcons name="play" size={18} color="#2563EB" />
+                    <MaterialCommunityIcons name="play" size={18} color="#0B7A48" />
                     <Text style={styles.toolText}>{copy.demo[lang]}</Text>
                   </Pressable>
                 )}
                 {__DEV__ && stage !== 1 && (
                   <Pressable onPress={() => { setFollow(true); setDemo((value) => !value); }} style={styles.tool} accessibilityRole="button">
-                    <MaterialCommunityIcons name={demo ? 'pause' : 'play'} size={18} color="#2563EB" />
+                    <MaterialCommunityIcons name={demo ? 'pause' : 'play'} size={18} color="#0B7A48" />
                     <Text style={styles.toolText}>{demo ? copy.stopDemo[lang] : copy.demo[lang]}</Text>
                   </Pressable>
                 )}
@@ -445,9 +445,9 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                       const label = stage === 1 ? (kind === 'cargo' ? copy.cargoPhoto : copy.cmrPhoto) : (kind === 'cargo' ? copy.podCargo : copy.podDoc);
                       return (
                         <Pressable key={kind} onPress={() => { void takePhoto(kind); }} style={[styles.proofTile, photo && styles.proofTileDone]} accessibilityRole="button" accessibilityLabel={label[lang]}>
-                          {photo ? <Image source={{ uri: photo.uri }} style={styles.proofImage} /> : <MaterialCommunityIcons name="camera-outline" size={24} color="#111111" />}
+                          {photo ? <Image source={{ uri: photo.uri }} style={styles.proofImage} /> : <MaterialCommunityIcons name="camera-outline" size={24} color="#15211A" />}
                           <View style={styles.proofLabelRow}>
-                            {photo && <MaterialCommunityIcons name="check-circle" size={14} color="#15803D" />}
+                            {photo && <MaterialCommunityIcons name="check-circle" size={14} color="#0B7A48" />}
                             <Text style={styles.proofLabel} numberOfLines={1}>{label[lang]}</Text>
                           </View>
                         </Pressable>
@@ -462,7 +462,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 <MaterialCommunityIcons
                   name={arrival.ok ? 'map-marker-check' : 'map-marker-distance'}
                   size={16}
-                  color={arrival.ok ? '#15803D' : '#6B6B6B'}
+                  color={arrival.ok ? '#0B7A48' : '#5D6A62'}
                 />
                 <Text style={[styles.checkText, arrival.ok && styles.checkTextOk]} numberOfLines={1}>
                   {arrival.ok ? `${copy.verifiedAt[lang]} · ${formatDistance(arrival.distance, lang)}` : blockedText}
@@ -470,7 +470,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
               </View>
 
               <Pressable onPress={advance} disabled={!canAdvance} accessibilityRole="button" accessibilityState={{ disabled: !canAdvance }} style={styles.primaryShadow}>
-                <View style={[styles.primary, { backgroundColor: canAdvance ? '#111111' : '#D4D4D4' }]}>
+                <View style={[styles.primary, { backgroundColor: canAdvance ? '#0B7A48' : '#CCD6CF' }]}>
                   <Text style={styles.primaryText}>{stage === 0 ? copy.arrived[lang] : stage === 1 ? copy.loaded[lang] : copy.deliver[lang]}</Text>
                 </View>
               </Pressable>
@@ -484,15 +484,15 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
 
 const shadow = Platform.select<object>({
   web: { boxShadow: '0 -8px 30px rgba(0,0,0,0.18)' },
-  default: { shadowColor: '#111111', shadowOpacity: 0.18, shadowRadius: 15, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
+  default: { shadowColor: '#15211A', shadowOpacity: 0.18, shadowRadius: 15, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
 });
 const smallShadow = Platform.select<object>({
   web: { boxShadow: '0 4px 14px rgba(0,0,0,0.22)' },
-  default: { shadowColor: '#111111', shadowOpacity: 0.22, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  default: { shadowColor: '#15211A', shadowOpacity: 0.22, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
 });
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#EBEBEB' },
+  screen: { flex: 1, backgroundColor: '#E3EAE5' },
   banner: { position: 'absolute', top: Platform.OS === 'web' ? 12 : 52, left: 12, right: 12, zIndex: 1500, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 16, ...smallShadow },
   bannerIcon: { width: 58, height: 58, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
   bannerText: { flex: 1, minWidth: 0 },
@@ -509,41 +509,41 @@ const styles = StyleSheet.create({
   stageChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
   stageText: { fontSize: 13, fontWeight: '700' },
   steps: { flexDirection: 'row', gap: 4 },
-  stepBar: { width: 22, height: 5, borderRadius: 3, backgroundColor: '#EBEBEB' },
-  stepBarActive: { backgroundColor: '#111111' },
-  stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderRadius: 12, backgroundColor: '#F4F4F4' },
+  stepBar: { width: 22, height: 5, borderRadius: 3, backgroundColor: '#E3EAE5' },
+  stepBarActive: { backgroundColor: '#0B7A48' },
+  stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1F5F2' },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { color: '#111111', fontSize: 16, fontWeight: '700' },
-  statLabel: { color: '#6B6B6B', fontSize: 11, fontWeight: '700' },
-  statDivider: { width: 1, height: 30, backgroundColor: '#EBEBEB' },
+  statValue: { color: '#15211A', fontSize: 16, fontWeight: '700' },
+  statLabel: { color: '#5D6A62', fontSize: 11, fontWeight: '700' },
+  statDivider: { width: 1, height: 30, backgroundColor: '#E3EAE5' },
   address: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   addressDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: '#FFFFFF', ...smallShadow },
   addressTexts: { flex: 1, minWidth: 0 },
-  addressCity: { color: '#111111', fontSize: 17, fontWeight: '700' },
-  addressLine: { color: '#6B6B6B', fontSize: 13, marginTop: 1 },
-  hint: { color: '#6B6B6B', fontSize: 14, lineHeight: 20, padding: 12, borderRadius: 14, backgroundColor: '#F4F4F4' },
+  addressCity: { color: '#15211A', fontSize: 17, fontWeight: '700' },
+  addressLine: { color: '#5D6A62', fontSize: 13, marginTop: 1 },
+  hint: { color: '#5D6A62', fontSize: 14, lineHeight: 20, padding: 12, borderRadius: 14, backgroundColor: '#F1F5F2' },
   tools: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 14, backgroundColor: '#F4F4F4' },
-  toolText: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  tool: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 14, backgroundColor: '#F1F5F2' },
+  toolText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
   primaryShadow: { borderRadius: 12 },
   proofBlock: { gap: 8 },
   proofRow: { flexDirection: 'row', gap: 10 },
-  proofTile: { flex: 1, height: 96, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D4D4D4', backgroundColor: '#F4F4F4', overflow: 'hidden' },
-  proofTileDone: { borderStyle: 'solid', borderColor: '#15803D' },
+  proofTile: { flex: 1, height: 96, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: '#CCD6CF', backgroundColor: '#F1F5F2', overflow: 'hidden' },
+  proofTileDone: { borderStyle: 'solid', borderColor: '#0B7A48' },
   proofImage: { ...StyleSheet.absoluteFillObject, opacity: 0.35 },
   proofLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
-  proofLabel: { color: '#111111', fontSize: 12, fontWeight: '600' },
-  proofHint: { color: '#6B6B6B', fontSize: 11, lineHeight: 15 },
+  proofLabel: { color: '#15211A', fontSize: 12, fontWeight: '600' },
+  proofHint: { color: '#5D6A62', fontSize: 11, lineHeight: 15 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  checkText: { flex: 1, color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
-  checkTextOk: { color: '#15803D' },
-  primary: { alignItems: 'center', justifyContent: 'center', minHeight: 60, borderRadius: 12, backgroundColor: '#15803D', alignSelf: 'stretch' },
+  checkText: { flex: 1, color: '#5D6A62', fontSize: 13, fontWeight: '600' },
+  checkTextOk: { color: '#0B7A48' },
+  primary: { alignItems: 'center', justifyContent: 'center', minHeight: 60, borderRadius: 12, backgroundColor: '#0B7A48', alignSelf: 'stretch' },
   primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
   done: { alignItems: 'center', gap: 8, maxWidth: 480, width: '100%', alignSelf: 'center' },
   doneBadge: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  doneTitle: { color: '#111111', fontSize: 28, fontWeight: '700' },
-  doneRoute: { color: '#6B6B6B', fontSize: 16, fontWeight: '700' },
-  doneLabel: { color: '#6B6B6B', fontSize: 13, fontWeight: '700', marginTop: 18 },
-  donePrice: { color: '#15803D', fontSize: 40, fontWeight: '700', letterSpacing: -1 },
-  doneHint: { color: '#6B6B6B', fontSize: 13, textAlign: 'center', marginBottom: 18 },
+  doneTitle: { color: '#15211A', fontSize: 28, fontWeight: '700' },
+  doneRoute: { color: '#5D6A62', fontSize: 16, fontWeight: '700' },
+  doneLabel: { color: '#5D6A62', fontSize: 13, fontWeight: '700', marginTop: 18 },
+  donePrice: { color: '#0B7A48', fontSize: 40, fontWeight: '700', letterSpacing: -1 },
+  doneHint: { color: '#5D6A62', fontSize: 13, textAlign: 'center', marginBottom: 18 },
 });

@@ -24,12 +24,12 @@ export function AppTopBar({ title, subtitle, canGoBack, backLabel, onBack, onOpe
       <View style={styles.left}>
         {canGoBack ? (
           <Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={backLabel} hitSlop={8}>
-            <MaterialCommunityIcons name="arrow-left" size={22} color="#111111" />
+            <MaterialCommunityIcons name="arrow-left" size={22} color="#15211A" />
           </Pressable>
         ) : (
           <Pressable onPress={onOpenMenu} style={styles.menu} accessibilityRole="button" accessibilityLabel="Menyu" hitSlop={8}>
-            <View style={[styles.logo, { backgroundColor: '#111111' }]}>
-              <MaterialCommunityIcons name="menu" size={22} color="#FFFFFF" />
+            <View style={[styles.logo, { backgroundColor: '#F1F5F2' }]}>
+              <MaterialCommunityIcons name="menu" size={22} color="#15211A" />
             </View>
           </Pressable>
         )}
@@ -39,7 +39,7 @@ export function AppTopBar({ title, subtitle, canGoBack, backLabel, onBack, onOpe
         <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
       </View>
       <Pressable onPress={onOpenProfile} style={styles.avatarRing} accessibilityRole="button" accessibilityLabel="Profilni ochish">
-        <View style={[styles.avatarGradient, { backgroundColor: '#EBEBEB' }]}>
+        <View style={[styles.avatarGradient, { backgroundColor: '#E3EAE5' }]}>
           <View style={styles.avatar}>
             {photo
               ? <Image source={{ uri: photo }} style={styles.avatarImage} />
@@ -60,20 +60,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     backgroundColor: 'rgba(255,255,255,0.94)',
     borderBottomWidth: 1,
-    borderBottomColor: '#EBEBEB',
+    borderBottomColor: '#E3EAE5',
     zIndex: 1200,
     ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)' } as object) : {}),
   },
   left: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  back: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
+  back: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
   logo: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   menu: { borderRadius: 13 },
   titles: { flex: 1, minWidth: 0 },
-  subtitle: { color: '#6B6B6B', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  title: { color: '#111111', fontSize: 18, fontWeight: '700', marginTop: 1 },
+  subtitle: { color: '#5D6A62', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
+  title: { color: '#15211A', fontSize: 18, fontWeight: '700', marginTop: 1 },
   avatarRing: { borderRadius: 16 },
   avatarGradient: { width: 42, height: 42, borderRadius: 21, padding: 2 },
-  avatar: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F4F4', borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
+  avatar: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2', borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
   avatarImage: { width: '100%', height: '100%' },
-  avatarText: { color: '#111111', fontSize: 16, fontWeight: '700' },
+  avatarText: { color: '#15211A', fontSize: 16, fontWeight: '700' },
 });

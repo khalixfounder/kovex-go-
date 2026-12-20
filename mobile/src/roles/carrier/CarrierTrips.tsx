@@ -75,7 +75,7 @@ export function CarrierTrips() {
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
                       >
-                        <MaterialCommunityIcons name={active ? 'check-circle' : 'account-outline'} size={15} color={active ? '#FFFFFF' : '#111111'} />
+                        <MaterialCommunityIcons name={active ? 'check-circle' : 'account-outline'} size={15} color={active ? '#FFFFFF' : '#15211A'} />
                         <Text style={[styles.chipText, active && styles.chipTextActive]}>{driver.fullName} · {driver.plate}</Text>
                       </Pressable>
                     );
@@ -92,22 +92,22 @@ export function CarrierTrips() {
 
 const styles = StyleSheet.create({
   wrap: { gap: 12, marginTop: 4 },
-  title: { color: '#111111', fontSize: 18, fontWeight: '700' },
-  empty: { gap: 12, padding: 18, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB' },
-  emptyText: { color: '#6B6B6B', fontSize: 14, lineHeight: 20 },
-  findButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14, backgroundColor: '#111111' },
+  title: { color: '#15211A', fontSize: 18, fontWeight: '700' },
+  empty: { gap: 12, padding: 18, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5' },
+  emptyText: { color: '#5D6A62', fontSize: 14, lineHeight: 20 },
+  findButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14, backgroundColor: '#0B7A48' },
   findText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
-  card: { gap: 8, padding: 16, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB' },
-  route: { color: '#111111', fontSize: 16, fontWeight: '700' },
-  meta: { color: '#6B6B6B', fontSize: 13 },
-  status: { color: '#15803D', fontSize: 13, fontWeight: '600' },
+  card: { gap: 8, padding: 16, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5' },
+  route: { color: '#15211A', fontSize: 16, fontWeight: '700' },
+  meta: { color: '#5D6A62', fontSize: 13 },
+  status: { color: '#0B7A48', fontSize: 13, fontWeight: '600' },
   statusRejected: { color: '#DC2626' },
-  assignBox: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: '#F4F4F4' },
-  assignLabel: { color: '#111111', fontSize: 13, fontWeight: '600' },
-  link: { color: '#2563EB', fontSize: 13, fontWeight: '700' },
+  assignBox: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: '#F1F5F2' },
+  assignLabel: { color: '#15211A', fontSize: 13, fontWeight: '600' },
+  link: { color: '#0B7A48', fontSize: 13, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB' },
-  chipActive: { backgroundColor: '#111111', borderColor: '#111111' },
-  chipText: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#F1F5F2', borderWidth: 1, borderColor: '#E3EAE5' },
+  chipActive: { backgroundColor: '#0B7A48', borderColor: '#0B7A48' },
+  chipText: { color: '#15211A', fontSize: 12, fontWeight: '600' },
   chipTextActive: { color: '#FFFFFF' },
 });

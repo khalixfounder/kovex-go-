@@ -88,7 +88,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={[styles.header, { backgroundColor: '#111111' }]}>
+        <View style={[styles.header, { backgroundColor: '#0B7A48' }]}>
           <Pressable onPress={onClose} style={styles.back} accessibilityRole="button" accessibilityLabel={lang === 'ru' ? 'Назад' : lang === 'en' ? 'Back' : 'Orqaga'}>
             <MaterialCommunityIcons name="arrow-left" size={22} color="#FFFFFF" />
           </Pressable>
@@ -112,7 +112,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
         </View>
         {!!subtitle && (
           <View style={styles.dealBar}>
-            <MaterialCommunityIcons name="truck-fast-outline" size={16} color="#111111" />
+            <MaterialCommunityIcons name="truck-fast-outline" size={16} color="#15211A" />
             <Text style={styles.dealText} numberOfLines={1}>{subtitle}</Text>
           </View>
         )}
@@ -120,7 +120,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
         <ScrollView ref={scroll} style={styles.list} contentContainerStyle={styles.listContent}>
           {messages.length === 0 && (
             <View style={styles.emptyBox}>
-              <MaterialCommunityIcons name="chat-processing-outline" size={36} color="#EBEBEB" />
+              <MaterialCommunityIcons name="chat-processing-outline" size={36} color="#E3EAE5" />
               <Text style={styles.emptyText}>{t.empty[lang]}</Text>
             </View>
           )}
@@ -132,7 +132,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
                   <Text style={[styles.bubbleText, mine && styles.bubbleTextMine]}>{m.text}</Text>
                   <View style={styles.metaRow}>
                     <Text style={[styles.bubbleTime, mine && styles.bubbleTimeMine]}>{time(m.at)}</Text>
-                    {mine && <MaterialCommunityIcons name={m.read ? 'check-all' : 'check'} size={14} color={m.read ? '#EBEBEB' : '#EBEBEB'} accessibilityLabel={m.read ? t.read[lang] : undefined} />}
+                    {mine && <MaterialCommunityIcons name={m.read ? 'check-all' : 'check'} size={14} color={m.read ? '#E3EAE5' : '#E3EAE5'} accessibilityLabel={m.read ? t.read[lang] : undefined} />}
                   </View>
                 </View>
               </View>
@@ -142,7 +142,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
 
         {!!peer.phone && (
           <Pressable onPress={() => openWhatsApp(peer.phone, subtitle)} style={styles.waHint} accessibilityRole="button">
-            <MaterialCommunityIcons name="whatsapp" size={16} color="#15803D" />
+            <MaterialCommunityIcons name="whatsapp" size={16} color="#0B7A48" />
             <Text style={styles.waHintText}>{t.noAnswer[lang]}</Text>
           </Pressable>
         )}
@@ -158,7 +158,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
             value={draft}
             onChangeText={setDraft}
             placeholder={t.placeholder[lang]}
-            placeholderTextColor="#A3A3A3"
+            placeholderTextColor="#97A39C"
             style={styles.input}
             onSubmitEditing={() => { void send(draft); }}
             returnKeyType="send"
@@ -174,38 +174,38 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#EBEBEB' },
+  root: { flex: 1, backgroundColor: '#E3EAE5' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: Platform.OS === 'web' ? 16 : 52, paddingBottom: 14, paddingHorizontal: 12 },
   back: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111111' },
-  avatarText: { color: '#111111', fontWeight: '600', fontSize: 17 },
+  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0B7A48' },
+  avatarText: { color: '#15211A', fontWeight: '600', fontSize: 17 },
   name: { color: '#FFFFFF', fontWeight: '600', fontSize: 16 },
-  sub: { color: '#EBEBEB', fontSize: 12, marginTop: 2, fontWeight: '600' },
+  sub: { color: '#E3EAE5', fontSize: 12, marginTop: 2, fontWeight: '600' },
   headerAction: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
-  waAction: { backgroundColor: '#15803D' },
-  dealBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#EBEBEB' },
-  dealText: { flex: 1, color: '#111111', fontWeight: '700', fontSize: 13 },
+  waAction: { backgroundColor: '#0B7A48' },
+  dealBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E3EAE5' },
+  dealText: { flex: 1, color: '#15211A', fontWeight: '700', fontSize: 13 },
   list: { flex: 1 },
   listContent: { padding: 14, gap: 6 },
   emptyBox: { alignItems: 'center', gap: 10, padding: 28 },
-  emptyText: { textAlign: 'center', color: '#6B6B6B', lineHeight: 20 },
+  emptyText: { textAlign: 'center', color: '#5D6A62', lineHeight: 20 },
   bubbleRow: { flexDirection: 'row', justifyContent: 'flex-start' },
   bubbleRowMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '80%', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, borderRadius: 12 },
-  bubbleMine: { backgroundColor: '#111111', borderBottomRightRadius: 6 },
-  bubbleTheirs: { backgroundColor: '#FFFFFF', borderBottomLeftRadius: 6, shadowColor: '#111111', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  bubbleText: { color: '#111111', fontSize: 15, lineHeight: 20 },
+  bubbleMine: { backgroundColor: '#0B7A48', borderBottomRightRadius: 6 },
+  bubbleTheirs: { backgroundColor: '#FFFFFF', borderBottomLeftRadius: 6, shadowColor: '#15211A', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  bubbleText: { color: '#15211A', fontSize: 15, lineHeight: 20 },
   bubbleTextMine: { color: '#FFFFFF' },
   metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 2 },
-  bubbleTime: { color: '#A3A3A3', fontSize: 11 },
-  bubbleTimeMine: { color: '#EBEBEB' },
-  waHint: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: '#F4F4F4', marginBottom: 6 },
-  waHintText: { color: '#15803D', fontWeight: '700', fontSize: 12 },
+  bubbleTime: { color: '#97A39C', fontSize: 11 },
+  bubbleTimeMine: { color: '#E3EAE5' },
+  waHint: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: '#F1F5F2', marginBottom: 6 },
+  waHintText: { color: '#0B7A48', fontWeight: '700', fontSize: 12 },
   quickRow: { flexGrow: 0 },
   quickContent: { paddingHorizontal: 12, gap: 8, paddingBottom: 8 },
-  quick: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB' },
-  quickText: { color: '#111111', fontWeight: '700', fontSize: 13 },
-  composer: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, paddingBottom: Platform.OS === 'ios' ? 28 : 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#EBEBEB' },
-  input: { flex: 1, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: '#F4F4F4', color: '#111111', fontSize: 15 },
-  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#111111', alignItems: 'center', justifyContent: 'center' },
+  quick: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5' },
+  quickText: { color: '#15211A', fontWeight: '700', fontSize: 13 },
+  composer: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, paddingBottom: Platform.OS === 'ios' ? 28 : 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E3EAE5' },
+  input: { flex: 1, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: '#F1F5F2', color: '#15211A', fontSize: 15 },
+  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#0B7A48', alignItems: 'center', justifyContent: 'center' },
 });
