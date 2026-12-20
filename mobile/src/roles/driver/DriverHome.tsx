@@ -8,6 +8,8 @@ import { formatNumberWithSpaces, formatPriceText } from '../../utils/numberForma
 import ContactCard from '../../components/ContactCard';
 import { roleLabel } from '../../shared/contact';
 import { useHome } from '../shared/HomeContext';
+import WalletSummary from '../../components/WalletSummary';
+import { formatMoney, mainCurrency, summarize } from '../../domain/wallet';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
@@ -48,7 +50,11 @@ export function DriverHome() {
     setNavigatorOpen,
     activeTripBooking,
     openNavigatorFor,
+    walletEntries,
   } = useHome();
+  // Delivered trips are finished: they live in the wallet, not among the active trips.
+  const activeTripLoadIds = driverTripLoadIds.filter((loadId) =>
+    driverTripRequests.find((request) => request.loadId === loadId)?.status !== 'delivered');
   return (
     <>
       <View>
@@ -83,6 +89,10 @@ export function DriverHome() {
           onOpenLoads={() => onTabChange('loads')}
           online={online}
           onToggleOnline={() => { setOnline((value) => !value); setSkippedOrders([]); }}
+          balance={{
+            text: formatMoney(summarize(walletEntries, [], mainCurrency(walletEntries), 'today').earned, mainCurrency(walletEntries)),
+            onPress: () => onTabChange('wallet'),
+          }}
           activeTrip={activeTrip && activeTripBooking ? {
             route: activeTripBooking.route,
             stage: activeTrip.stage,
@@ -92,29 +102,25 @@ export function DriverHome() {
 
 
         {role === 'driver' && (
-          <Pressable onPress={() => setScreen('expenses')} style={styles.expenseAction}>
-            <View style={styles.expenseActionIcon}>
-              <MaterialCommunityIcons name="calculator-variant-outline" size={22} color="#2563EB" />
-            </View>
-            <View style={styles.expenseActionTextWrap}>
-              <Text style={styles.expenseActionTitle}>Safar xarajatlari</Text>
-              <Text style={styles.expenseActionSubtitle}>Yoqilg‘i, yo‘l, bojxona va boshqa sarflar</Text>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={22} color="#64748B" />
-          </Pressable>
+          <WalletSummary
+            language={language}
+            entries={walletEntries}
+            onOpenWallet={() => onTabChange('wallet')}
+            onOpenExpenses={() => setScreen('expenses')}
+          />
         )}
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>{labels.active}</Text>
         </View>
-        {driverTripLoadIds.length === 0 ? (
+        {activeTripLoadIds.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyIcon}>◎</Text>
             <Text style={styles.emptyText}>{labels.none}</Text>
           </View>
         ) : (
           <>
-            {driverTripLoadIds.map((loadId) => {
+            {activeTripLoadIds.map((loadId) => {
               const booking = driverTripRequests.find((request) => request.loadId === loadId);
               const offer = driverTripOffersByLoad.get(loadId);
               const relatedLoad = marketplaceLoads.find((load) => load.id === loadId);
@@ -157,7 +163,7 @@ export function DriverHome() {
                     <>
                       <Text style={styles.loadDetails}>{formatPriceText(booking.price)}</Text>
                       <Text style={[styles.loadStatus, booking.status === 'rejected' && styles.rejectedStatus]}>
-                        {booking.status === 'accepted' ? 'Bron tasdiqlandi' : booking.status === 'rejected' ? 'So‘rov rad etildi' : 'Bron so‘rovi yuborildi · javob kutilmoqda'}
+                        {booking.status === 'delivered' ? 'Yetkazildi · reys yakunlangan' : booking.status === 'accepted' ? 'Bron tasdiqlandi' : booking.status === 'rejected' ? 'So‘rov rad etildi' : 'Bron so‘rovi yuborildi · javob kutilmoqda'}
                       </Text>
                     </>
                   )}

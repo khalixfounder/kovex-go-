@@ -126,7 +126,9 @@ export type BookingRequest = {
   ownerName?: string;
   originPoint?: LocationPoint;
   destinationPoint?: LocationPoint;
-  status: 'requested' | 'accepted' | 'rejected';
+  /** delivered: the driver finished the trip (pickup, loading, drop-off proofs). Final. */
+  status: 'requested' | 'accepted' | 'rejected' | 'delivered';
+  deliveredAt?: string;
   /** Tonnes the driver takes; missing means the whole load. */
   tonnes?: number;
   createdAt: string;
@@ -273,7 +275,7 @@ export function isBookingRequest(value: unknown): value is BookingRequest {
     (request.details === undefined || typeof request.details === 'string') &&
     (request.originPoint === undefined || isLocationPoint(request.originPoint)) &&
     (request.destinationPoint === undefined || isLocationPoint(request.destinationPoint)) &&
-    (request.status === 'requested' || request.status === 'accepted' || request.status === 'rejected');
+    (request.status === 'requested' || request.status === 'accepted' || request.status === 'rejected' || request.status === 'delivered');
 }
 
 export function deduplicateBookingRequests(requests: BookingRequest[]) {
@@ -283,7 +285,7 @@ export function deduplicateBookingRequests(requests: BookingRequest[]) {
     const existing = byDriverAndLoad.get(key);
     const requestTimestamp = Date.parse(request.updatedAt ?? request.createdAt) || 0;
     const existingTimestamp = existing ? Date.parse(existing.updatedAt ?? existing.createdAt) || 0 : -1;
-    const statusRank = { accepted: 3, requested: 2, rejected: 1 };
+    const statusRank = { delivered: 4, accepted: 3, requested: 2, rejected: 1 };
     if (
       !existing ||
       requestTimestamp > existingTimestamp ||

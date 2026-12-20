@@ -29,12 +29,12 @@ const toLatLng = (point: Coord): LatLng => [point.latitude, point.longitude];
 
 const truckHtml = (heading: number) => `
   <div style="width:46px;height:46px;border-radius:23px;background:rgba(37,99,235,0.18);display:flex;align-items:center;justify-content:center;">
-    <div style="width:34px;height:34px;border-radius:17px;background:#2563EB;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg);">
+    <div style="width:34px;height:34px;border-radius:17px;background:#2563EB;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg);">
       <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#fff" d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
     </div>
   </div>`;
 const flagHtml = (color: string) => `
-  <div style="width:30px;height:30px;border-radius:15px 15px 15px 2px;transform:rotate(-45deg);background:${color};border:3px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,.35);"></div>`;
+  <div style="width:30px;height:30px;border-radius:15px 15px 15px 2px;transform:rotate(-45deg);background:${color};border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35);"></div>`;
 
 export default function NavMap({ route, position, heading, target, targetColor, follow, onUserMove }: Props) {
   const id = useMemo(() => `kovex-nav-map-${Math.random().toString(36).slice(2)}`, []);
@@ -81,8 +81,8 @@ export default function NavMap({ route, position, heading, target, targetColor, 
       layers.current.casing.setLatLngs?.(points);
       layers.current.line.setLatLngs?.(points);
     } else if (points.length > 1) {
-      layers.current.casing = L.polyline(points, { color: '#1E3A8A', weight: 11, opacity: 0.35, lineCap: 'round' }).addTo(map);
-      layers.current.line = L.polyline(points, { color: '#3B82F6', weight: 7, opacity: 1, lineCap: 'round' }).addTo(map);
+      layers.current.casing = L.polyline(points, { color: '#111111', weight: 11, opacity: 0.35, lineCap: 'round' }).addTo(map);
+      layers.current.line = L.polyline(points, { color: '#2563EB', weight: 7, opacity: 1, lineCap: 'round' }).addTo(map);
     }
     if (points.length > 1 && !followRef.current) map.fitBounds(points, { padding: [60, 60] });
   }, [route, follow, ready]);
@@ -126,11 +126,11 @@ export default function NavMap({ route, position, heading, target, targetColor, 
   }, [position, heading, follow, ready]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#E2E8F0' }}>
+    <View style={{ flex: 1, backgroundColor: '#EBEBEB' }}>
       <View nativeID={id} style={{ flex: 1 }} />
       {!!error && (
         <View style={{ position: 'absolute', top: 120, left: 16, right: 16, padding: 12, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: '#B91C1C', fontWeight: '700' }}>{error}</Text>
+          <Text style={{ color: '#DC2626', fontWeight: '700' }}>{error}</Text>
         </View>
       )}
     </View>

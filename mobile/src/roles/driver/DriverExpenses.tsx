@@ -20,7 +20,7 @@ export function DriverExpenses() {
               id: request.id,
               route: request.route,
               cargo: request.cargo,
-              status: request.status === 'accepted' ? 'accepted' as const : 'requested' as const,
+              status: request.status === 'requested' ? 'requested' as const : 'accepted' as const,
             }))}
           defaultTripId={selectedBooking?.id}
         />

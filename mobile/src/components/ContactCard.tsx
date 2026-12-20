@@ -1,5 +1,4 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { callPhone, dealThreadId, formatPhone, openWhatsApp, unreadFor } from '../shared/contact';
@@ -40,9 +39,9 @@ export default function ContactCard({ loadId, me, peer, subtitle, language, comp
   return (
     <View style={[styles.card, compact && styles.cardCompact]}>
       <View style={styles.top}>
-        <LinearGradient colors={['#2563EB', '#F97316']} style={styles.avatarRing}>
+        <View style={[styles.avatarRing, { backgroundColor: '#EBEBEB' }]}>
           <View style={styles.avatar}><Text style={styles.avatarText}>{initial}</Text></View>
-        </LinearGradient>
+        </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name} numberOfLines={1}>{peer.name}</Text>
           <Text style={styles.phone} numberOfLines={1} selectable>
@@ -83,20 +82,20 @@ export default function ContactCard({ loadId, me, peer, subtitle, language, comp
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  card: { gap: 12, padding: 14, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EBEBEB', shadowColor: '#111111', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   cardCompact: { padding: 10, gap: 8, borderRadius: 14, shadowOpacity: 0 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatarRing: { width: 44, height: 44, borderRadius: 22, padding: 2 },
-  avatar: { flex: 1, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#1D4ED8', fontWeight: '800', fontSize: 16 },
-  name: { color: '#0F172A', fontWeight: '800', fontSize: 15 },
-  phone: { color: '#475569', fontWeight: '600', fontSize: 13, marginTop: 2 },
+  avatar: { flex: 1, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#111111', fontWeight: '600', fontSize: 16 },
+  name: { color: '#111111', fontWeight: '600', fontSize: 15 },
+  phone: { color: '#6B6B6B', fontWeight: '600', fontSize: 13, marginTop: 2 },
   actions: { flexDirection: 'row', gap: 8 },
   action: { flex: 1, minHeight: 40, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  actionText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
-  call: { backgroundColor: '#16A34A' },
-  wa: { backgroundColor: '#25D366' },
-  chat: { backgroundColor: '#2563EB' },
-  badge: { position: 'absolute', top: -6, right: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
-  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  actionText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
+  call: { backgroundColor: '#15803D' },
+  wa: { backgroundColor: '#15803D' },
+  chat: { backgroundColor: '#111111' },
+  badge: { position: 'absolute', top: -6, right: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
 });

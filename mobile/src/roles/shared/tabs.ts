@@ -3,7 +3,7 @@ import type { KoveXRole } from '../../domain/roleProfiles';
 
 // Bottom tabs per role. Each role sees only its own sections.
 
-export type RoleTab = 'home' | 'loads' | 'fleet' | 'chat' | 'profile';
+export type RoleTab = 'home' | 'loads' | 'wallet' | 'fleet' | 'chat' | 'profile';
 type Lang = 'uz' | 'ru' | 'en';
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 type TabDef = { tab: RoleTab; icon: IconName; activeIcon?: IconName; label: Record<Lang, string> };
@@ -23,6 +23,7 @@ const TABS: Record<KoveXRole, TabDef[]> = {
   driver: [
     { tab: 'home', icon: 'steering', label: { uz: 'Reyslar', ru: 'Рейсы', en: 'Trips' } },
     { tab: 'loads', icon: 'package-variant-closed', activeIcon: 'package-variant', label: { uz: 'Yuklar', ru: 'Грузы', en: 'Loads' } },
+    { tab: 'wallet', icon: 'wallet-outline', activeIcon: 'wallet', label: { uz: 'Hamyon', ru: 'Кошелёк', en: 'Wallet' } },
     chat,
     profile,
   ],

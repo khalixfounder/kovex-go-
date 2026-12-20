@@ -34,7 +34,8 @@ export function LoadMarket() {
     openMarketplaceLoad,
     selectedLoadOffer,
     selectedLoadHasBooking,
-    hasDriverPendingRequest,
+    selectedLoadBooking,
+    role,
     requestBooking,
     sendBidOffer,
     capacityOf,
@@ -142,26 +143,23 @@ export function LoadMarket() {
               </Text>
             </Pressable>
             <Pressable
-              disabled={
-                selectedLoadHasBooking ||
-                Boolean(selectedLoadOffer) ||
-                submittingBookingLoadId === selectedLoad.id
-              }
+              disabled={Boolean(selectedLoadOffer) || submittingBookingLoadId === selectedLoad.id}
               style={[
                 styles.bookButton,
                 styles.detailBookButton,
-                (selectedLoadHasBooking ||
-                  Boolean(selectedLoadOffer) ||
-                  submittingBookingLoadId === selectedLoad.id) && styles.bookedButton,
+                (Boolean(selectedLoadOffer) || submittingBookingLoadId === selectedLoad.id) && styles.bookedButton,
               ]}
               onPress={() => requestBooking(selectedLoad)}
+              accessibilityRole="button"
             >
               <Text style={styles.bookButtonText}>
                 {submittingBookingLoadId === selectedLoad.id
-                  ? 'Yuborilmoqda…'
-                  : selectedLoadHasBooking
-                  ? 'Bron so‘rovi yuborilgan'
-                  : selectedLoadOffer ? 'Narx taklifi yuborilgan' : 'Bron so‘rovi yuborish'}
+                  ? 'Bron qilinmoqda…'
+                  : selectedLoadBooking?.status === 'delivered' ? 'Yetkazilgan · reys yakunlangan'
+                  : selectedLoadBooking?.status === 'accepted'
+                  ? (role === 'driver' ? 'Bron qilingan · navigatorni ochish' : 'Bron qilingan')
+                  : selectedLoadOffer ? 'Narx taklifi yuborilgan'
+                  : /\d/.test(selectedLoad.price) ? `Bron qilish · ${formatPriceText(selectedLoad.price)}` : 'Narxni taklif qiling'}
               </Text>
             </Pressable>
           </View>
@@ -226,22 +224,21 @@ export function LoadMarket() {
                       disabled={submittingBookingLoadId === item.id}
                       style={[
                         styles.bookButton,
-                        (hasDriverPendingRequest(item.id) || submittingBookingLoadId === item.id) && styles.bookedButton,
+                        (booking?.status === 'accepted' || booking?.status === 'delivered' || activeOffer || submittingBookingLoadId === item.id) && styles.bookedButton,
                       ]}
                       onPress={() => {
-                        if (hasDriverPendingRequest(item.id)) {
-                          openMarketplaceLoad(item);
-                        } else {
-                          void requestBooking(item);
-                        }
+                        if (activeOffer || !/\d/.test(item.price)) openMarketplaceLoad(item);
+                        else void requestBooking(item);
                       }}
+                      accessibilityRole="button"
                     >
                       <Text style={styles.bookButtonText}>
                         {submittingBookingLoadId === item.id
-                          ? 'Yuborilmoqda…'
-                          : booking && booking.status !== 'rejected'
-                          ? 'Bron yuborilgan'
-                          : activeOffer ? 'Taklif yuborilgan' : 'Bron so‘rash'}
+                          ? 'Bron qilinmoqda…'
+                          : booking?.status === 'delivered' ? 'Yetkazilgan'
+                          : booking?.status === 'accepted'
+                          ? 'Bron qilingan'
+                          : activeOffer ? 'Taklif yuborilgan' : /\d/.test(item.price) ? 'Bron qilish' : 'Taklif berish'}
                       </Text>
                     </Pressable>
                   </View>

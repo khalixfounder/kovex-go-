@@ -82,7 +82,7 @@ export function ProfileChecklist({ items, language, onFix }: { items: ChecklistI
           <Text style={[styles.checklistTitle, complete && styles.checklistTitleDone]}>{title}</Text>
           <Text style={styles.checklistSubtitle}>{subtitle}</Text>
         </View>
-        {!complete && <MaterialCommunityIcons name="chevron-right" size={22} color="#C2410C" />}
+        {!complete && <MaterialCommunityIcons name="chevron-right" size={22} color="#B45309" />}
       </View>
       <View style={styles.checklistTrack}>
         <View style={[styles.checklistFill, { width: `${Math.round((done / items.length) * 100)}%` }, complete && styles.checklistFillDone]} />
@@ -94,7 +94,7 @@ export function ProfileChecklist({ items, language, onFix }: { items: ChecklistI
               <MaterialCommunityIcons
                 name={item.done ? 'check-circle' : 'checkbox-blank-circle-outline'}
                 size={17}
-                color={item.done ? '#16A34A' : '#CBD5E1'}
+                color={item.done ? '#15803D' : '#D4D4D4'}
               />
               <Text style={[styles.checklistItem, item.done && styles.checklistItemDone]}>{item.label[lang]}</Text>
             </View>

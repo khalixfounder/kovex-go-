@@ -3,6 +3,20 @@ import NavigatorScreen from '../../components/NavigatorScreen';
 import { formatTonnes } from '../../domain/loadCapacity';
 import { formatPriceText } from '../../utils/numberFormatting';
 import { useHome } from '../shared/HomeContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { type StageProof, proofKey } from '../../domain/tripProof';
+
+/** Keeps the GPS point, time and photos of every passed stage with the trip. */
+async function saveStageProof(bookingId: string, proof: StageProof) {
+  try {
+    const saved = await AsyncStorage.getItem(proofKey(bookingId));
+    const list: unknown = saved ? JSON.parse(saved) : [];
+    const next = [...(Array.isArray(list) ? list : []).filter((item: StageProof) => item.stage !== proof.stage), proof];
+    await AsyncStorage.setItem(proofKey(bookingId), JSON.stringify(next));
+  } catch (error) {
+    console.error('Could not save trip proof:', error);
+  }
+}
 
 // Driver: incoming order card and the navigator.
 export function DriverOverlays() {
@@ -61,7 +75,10 @@ export function DriverOverlays() {
           language={language}
           me={{ phone: phoneKey, name: fullName }}
           fallbackStart={homeLocation}
-          onStage={(stage) => saveActiveTrip({ bookingId: activeTrip.bookingId, stage })}
+          onStage={(stage, proof) => {
+            void saveStageProof(activeTrip.bookingId, proof);
+            saveActiveTrip({ bookingId: activeTrip.bookingId, stage });
+          }}
           onClose={() => {
             setNavigatorOpen(false);
             if (activeTrip.stage >= 3) { saveActiveTrip(null); setOnline(false); }

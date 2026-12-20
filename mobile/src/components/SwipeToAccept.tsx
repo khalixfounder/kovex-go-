@@ -21,8 +21,8 @@ type Props = {
 };
 
 const TONES = {
-  green: { track: '#15803D', fill: '#22C55E', done: '#16A34A', knob: '#16A34A' },
-  red: { track: '#334155', fill: '#EF4444', done: '#DC2626', knob: '#DC2626' },
+  green: { track: '#111111', fill: '#15803D', done: '#15803D', knob: '#111111' },
+  red: { track: '#111111', fill: '#DC2626', done: '#DC2626', knob: '#DC2626' },
 };
 
 const KNOB = 56;
@@ -105,10 +105,10 @@ export default function SwipeToAccept({ label, doneLabel, onAccept, onSlide, dis
 const styles = StyleSheet.create({
   track: { height: KNOB + PAD * 2, borderRadius: (KNOB + PAD * 2) / 2, backgroundColor: '#15803D', justifyContent: 'center', overflow: 'hidden', userSelect: 'none' } as object,
   disabled: { opacity: 0.5 },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: (KNOB + PAD * 2) / 2, backgroundColor: '#22C55E' },
+  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: (KNOB + PAD * 2) / 2, backgroundColor: '#15803D' },
   labelWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingLeft: KNOB },
-  label: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', letterSpacing: 0.2 },
+  label: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', letterSpacing: 0.2 },
   knob: { position: 'absolute', left: PAD, top: PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', cursor: 'grab', touchAction: 'none' } as object,
   doneRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  doneText: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
+  doneText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
 });

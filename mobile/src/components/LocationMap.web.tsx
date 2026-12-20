@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import type { LocationPoint } from './locationTypes';
-import { addOpenStreetMapTiles, loadLeaflet, zoomAroundFocus, removeMapSafely } from './leafletMaps.web';
+import { addOpenStreetMapTiles, loadLeaflet, pinIcon, zoomAroundFocus, removeMapSafely } from './leafletMaps.web';
 import type { LeafletMap, LatLng } from './leafletMaps.web';
 import { fetchRoadRoute } from './roadRouting';
 import { reverseGeocodeWeb } from '../utils/localityAddress';
@@ -38,9 +38,10 @@ function addLocationMarker(
   map: LeafletMap,
   point: LocationPoint,
   focusOn: (point: LatLng, zoom: number) => void,
+  color = '#111111',
 ) {
   const detailed = hasDetailedLabel(point);
-  const marker = leaflet.marker([point.latitude, point.longitude], { title: point.label, alt: point.label })
+  const marker = leaflet.marker([point.latitude, point.longitude], { title: point.label, alt: point.label, icon: pinIcon(leaflet, color) })
     .bindPopup(getMarkerPopup(point, detailed ? '' : 'Tuman yoki shaharcha aniqlanmoqda…'))
     .addTo(map);
   let lookupVersion = 0;
@@ -93,12 +94,12 @@ export default function LocationMap({ origin, destination }: Props) {
         if (origin) {
           const point: LatLng = [origin.latitude, origin.longitude];
           points.push(point);
-          addLocationMarker(leaflet, map, origin, focusOn);
+          addLocationMarker(leaflet, map, origin, focusOn, '#15803D');
         }
         if (destination) {
           const point: LatLng = [destination.latitude, destination.longitude];
           points.push(point);
-          addLocationMarker(leaflet, map, destination, focusOn);
+          addLocationMarker(leaflet, map, destination, focusOn, '#111111');
         }
         if (origin && destination) {
           try {
@@ -108,7 +109,7 @@ export default function LocationMap({ origin, destination }: Props) {
             });
             if (!active) return;
             const roadPoints: LatLng[] = route.coordinates.map(({ latitude, longitude }) => [latitude, longitude]);
-            leaflet.polyline(roadPoints, { color: '#2563EB', weight: 5 }).addTo(map);
+            leaflet.polyline(roadPoints, { color: '#111111', weight: 4 }).addTo(map);
             map.fitBounds(roadPoints, { padding: [36, 36] });
             setRouteError('');
           } catch (error) {
@@ -140,11 +141,11 @@ export default function LocationMap({ origin, destination }: Props) {
   }, [destination?.label, destination?.latitude, destination?.longitude, id, origin?.label, origin?.latitude, origin?.longitude, routeKey]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#E2E8F0' }}>
+    <View style={{ flex: 1, backgroundColor: '#EBEBEB' }}>
       <View nativeID={id} style={{ flex: 1, minHeight: 180 }} />
       {(loading || !!mapError || !!routeError) && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: mapError || routeError ? '#B91C1C' : '#334155', fontWeight: '700' }}>
+          <Text style={{ color: mapError || routeError ? '#DC2626' : '#6B6B6B', fontWeight: '700' }}>
             {mapError || routeError || 'Xarita yuklanmoqda…'}
           </Text>
         </View>

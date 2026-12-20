@@ -119,8 +119,8 @@ export default function MapPicker({ value, onSelect }: Props) {
       </View>
       {!!mapError && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: '#B91C1C', fontWeight: '700' }}>{mapError}</Text>
-          {value && <Text style={{ color: '#334155', marginTop: 6 }}>{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</Text>}
+          <Text style={{ color: '#DC2626', fontWeight: '700' }}>{mapError}</Text>
+          {value && <Text style={{ color: '#6B6B6B', marginTop: 6 }}>{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</Text>}
         </View>
       )}
     </View>
@@ -128,7 +128,7 @@ export default function MapPicker({ value, onSelect }: Props) {
 }
 
 const styles = {
-  container: { flex: 1, minHeight: 280, backgroundColor: '#E2E8F0' },
+  container: { flex: 1, minHeight: 280, backgroundColor: '#EBEBEB' },
   map: { flex: 1, minHeight: 280 },
   zoomControls: {
     position: 'absolute',
@@ -137,15 +137,15 @@ const styles = {
     overflow: 'hidden',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D4D4D4',
     backgroundColor: '#FFFFFF',
-    shadowColor: '#0F172A',
+    shadowColor: '#111111',
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
   zoomButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
-  zoomButtonText: { color: '#0F172A', fontSize: 26, lineHeight: 30, fontWeight: '700' },
-  zoomDivider: { height: 1, backgroundColor: '#E2E8F0' },
+  zoomButtonText: { color: '#111111', fontSize: 26, lineHeight: 30, fontWeight: '700' },
+  zoomDivider: { height: 1, backgroundColor: '#EBEBEB' },
 } as const;

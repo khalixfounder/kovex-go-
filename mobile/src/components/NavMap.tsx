@@ -39,8 +39,8 @@ export default function NavMap({ route, position, heading, target, targetColor, 
       showsCompass={false}
       toolbarEnabled={false}
     >
-      {route.length > 1 && <Polyline coordinates={route} strokeColor="#1E3A8A55" strokeWidth={11} />}
-      {route.length > 1 && <Polyline coordinates={route} strokeColor="#3B82F6" strokeWidth={7} />}
+      {route.length > 1 && <Polyline coordinates={route} strokeColor="#11111155" strokeWidth={11} />}
+      {route.length > 1 && <Polyline coordinates={route} strokeColor="#2563EB" strokeWidth={7} />}
       {target && (
         <Marker coordinate={target} anchor={{ x: 0.5, y: 1 }}>
           <MaterialCommunityIcons name="map-marker" size={40} color={targetColor} />
@@ -61,5 +61,5 @@ export default function NavMap({ route, position, heading, target, targetColor, 
 
 const styles = StyleSheet.create({
   truckHalo: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(37,99,235,0.18)' },
-  truck: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2563EB', borderWidth: 3, borderColor: '#FFFFFF' },
+  truck: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111111', borderWidth: 3, borderColor: '#FFFFFF' },
 });

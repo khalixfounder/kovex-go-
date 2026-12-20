@@ -10,6 +10,8 @@ import type { RoleTab } from './tabs';
 import { type BidOffer, type BookingRequest, type CargoDimensions, EMPTY_DIMENSIONS, type EditableProfile, type Language, type LoadDraft, type MarketplaceLoad, type PostedLoad, type PriceCurrency, deduplicateBookingRequests, isBidOffer, isBookingRequest, isCargoDimensions, isCompanyDriver, isLoadDraft, isStoredPostedLoad, isValidPickupDate, normalizeBidOffer, normalizePostedLoad } from '../../shared/core';
 import { type ChecklistItem, cityOf } from '../../shared/ui';
 import { formatNumberWithSpaces, normalizeNumericInput } from '../../utils/numberFormatting';
+import { type PaymentUndo, type PaymentUndoReason, type WalletEntry, isWalletEntry, parsePrice, undoNeedsNote, walletKey } from '../../domain/wallet';
+import { SAMPLE_LOADS } from '../../domain/sampleLoads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -768,25 +770,39 @@ export function useRoleHome(props: RoleHomeProps) {
     const booking = getDriverBooking(loadId);
     return Boolean((booking && booking.status !== 'rejected') || getDriverActiveOffer(loadId));
   };
+  // Book at the posted price: confirmed at once, like taking an order in a ride app.
+  // A load without a price ("offers wanted") still goes through a price offer.
   const requestBooking = async (load: MarketplaceLoad) => {
     if (bookingSubmissionIds.current.has(load.id)) return;
     const existingBooking = getDriverBooking(load.id);
-    if (existingBooking && existingBooking.status !== 'rejected') {
+    if (existingBooking?.status === 'delivered') {
+      Alert.alert('Reys yakunlangan', 'Bu yuk allaqachon yetkazilgan. Uni qayta bron qilib bo‘lmaydi.');
+      return;
+    }
+    if (existingBooking?.status === 'accepted') {
       setSelectedLoad(null);
       setOfferSent(false);
       setMarketMapVisible(false);
-      setSelectedBooking(existingBooking);
-      onTabChange('home');
+      if (role === 'driver') openNavigatorFor(existingBooking);
+      else { setSelectedBooking(existingBooking); onTabChange('home'); }
+      return;
+    }
+    if (!/\d/.test(load.price)) {
+      Alert.alert('Narx kelishiladi', 'Bu yukning narxi ko‘rsatilmagan. Narxingizni yozib, taklif yuboring.');
       return;
     }
     if (getDriverActiveOffer(load.id)) {
       Alert.alert('Taklif yuborilgan', 'Bu yuk uchun faol narx taklifingiz bor. Bitta so‘rov turini tanlang.');
       return;
     }
-    const tonnes = pickClaimTonnes(load);
+    if (role === 'driver' && activeTrip && activeTrip.stage < 3 && activeTrip.bookingId !== existingBooking?.id) {
+      Alert.alert('Faol reys bor', 'Avval joriy reysni yakunlang, keyin yangi yuk oling.');
+      return;
+    }
+    const tonnes = existingBooking?.tonnes ?? pickClaimTonnes(load);
     if (tonnes === null) return;
     const now = new Date().toISOString();
-    const newRequest: BookingRequest = {
+    const booked: BookingRequest = {
       id: existingBooking?.id ?? `${Date.now()}-${load.id}`,
       loadId: load.id,
       route: `${load.from} → ${load.to}`,
@@ -799,22 +815,24 @@ export function useRoleHome(props: RoleHomeProps) {
       carrierPhone: phoneKey,
       carrierRole: role ?? undefined,
       ownerPhone: load.ownerPhone,
+      ownerName: load.ownerName,
       originPoint: load.originPoint,
       destinationPoint: load.destinationPoint,
-      status: 'requested',
+      status: 'accepted',
       tonnes,
-      createdAt: now,
+      createdAt: existingBooking?.createdAt ?? now,
+      updatedAt: now,
     };
     const next = deduplicateBookingRequests(existingBooking
-      ? bookingRequests.map((request) => request.id === existingBooking.id ? newRequest : request)
-      : [newRequest, ...bookingRequests]);
+      ? bookingRequests.map((request) => request.id === existingBooking.id ? booked : request)
+      : [booked, ...bookingRequests]);
     bookingSubmissionIds.current.add(load.id);
     setSubmittingBookingLoadId(load.id);
     try {
       await AsyncStorage.setItem('kovex.bookingRequests', JSON.stringify(next));
     } catch (error) {
-      console.error('Could not save booking request:', error);
-      Alert.alert('Bron so‘rovi yuborilmadi', 'Qurilma xotirasiga saqlashda xatolik yuz berdi.');
+      console.error('Could not save booking:', error);
+      Alert.alert('Bron saqlanmadi', 'Qurilma xotirasiga saqlashda xatolik yuz berdi.');
       return;
     } finally {
       bookingSubmissionIds.current.delete(load.id);
@@ -826,6 +844,10 @@ export function useRoleHome(props: RoleHomeProps) {
     setOfferSent(false);
     setMarketMapVisible(false);
     onTabChange('home');
+    if (role === 'driver') {
+      saveActiveTrip({ bookingId: booked.id, stage: 0 });
+      setNavigatorOpen(true);
+    }
   };
   const resolveBooking = async (requestId: string, status: 'accepted' | 'rejected') => {
     const selected = bookingRequests.find((request) => request.id === requestId);
@@ -959,21 +981,7 @@ export function useRoleHome(props: RoleHomeProps) {
     if (nextBookings !== bookingRequests) setBookingRequests(nextBookings);
   };
   const allMarketplaceLoads: MarketplaceLoad[] = [
-    {
-      id: 'sample-1', from: 'Toshkent', to: 'Almati', cargo: 'Meva-sabzavot · 18 t', price: '$1 400', currency: 'USD' as const, totalTonnes: 18,
-      originPoint: { label: 'Toshkent, Yunusobod tumani, Qashg‘ar mahallasi', latitude: 41.364, longitude: 69.289 },
-      destinationPoint: { label: 'Olmaota, Turksib tumani, Rixard Zorge ko‘chasi, Qozog‘iston', latitude: 43.336, longitude: 76.953 },
-    },
-    {
-      id: 'sample-2', from: 'Samarqand', to: 'Moskva', cargo: 'To‘qimachilik · 20 t', price: '$3 200', currency: 'USD' as const, totalTonnes: 20,
-      originPoint: { label: 'Samarqand viloyati, Pastdarg‘om tumani, Juma shahri', latitude: 39.71, longitude: 66.664 },
-      destinationPoint: { label: 'Moskva, Lyublino tumani, Rossiya', latitude: 55.676, longitude: 37.762 },
-    },
-    {
-      id: 'sample-3', from: 'Farg‘ona', to: 'Dushanbe', cargo: 'Qurilish mollari · 12 t', price: '$850', currency: 'USD' as const, totalTonnes: 12,
-      originPoint: { label: 'Farg‘ona, Qirguli mavzesi', latitude: 40.354, longitude: 71.745 },
-      destinationPoint: { label: 'Dushanbe, Sino tumani, Tojikiston', latitude: 38.57, longitude: 68.725 },
-    },
+    ...SAMPLE_LOADS,
     ...postedLoads.map((item) => ({
       id: item.id,
       from: cityOf(item.origin),
@@ -1068,7 +1076,73 @@ export function useRoleHome(props: RoleHomeProps) {
       })
       .catch(() => setActiveTrip(null));
   }, [activeTripKey]);
+  // ---- Driver wallet: one entry per delivered trip ----
+  const [walletEntries, setWalletEntries] = useState<WalletEntry[]>([]);
+  const driverWalletKey = walletKey(phoneKey);
+  useEffect(() => {
+    AsyncStorage.getItem(driverWalletKey)
+      .then((saved) => {
+        const parsed: unknown = saved ? JSON.parse(saved) : [];
+        setWalletEntries(Array.isArray(parsed) ? parsed.filter(isWalletEntry) : []);
+      })
+      .catch(() => setWalletEntries([]));
+  }, [driverWalletKey]);
+  const saveWallet = (update: (current: WalletEntry[]) => WalletEntry[]) => {
+    setWalletEntries((current) => {
+      const next = update(current);
+      AsyncStorage.setItem(driverWalletKey, JSON.stringify(next))
+        .catch((error: unknown) => console.error('Could not save wallet:', error));
+      return next;
+    });
+  };
+  const recordTripEarning = (booking: BookingRequest) => {
+    const money = parsePrice(booking.price);
+    if (!money) return;
+    saveWallet((current) => current.some((entry) => entry.bookingId === booking.id) ? current : [{
+      id: `w-${booking.id}`,
+      bookingId: booking.id,
+      route: booking.route,
+      cargo: booking.cargo,
+      amount: money.amount,
+      currency: money.currency,
+      completedAt: new Date().toISOString(),
+      paid: false,
+      verified: true,
+    }, ...current]);
+  };
+  /** Marking paid needs nothing; taking it back needs a reason, which is kept with the trip. */
+  const toggleWalletPaid = (id: string, undo?: { reason: PaymentUndoReason; note?: string }) => {
+    const now = new Date().toISOString();
+    saveWallet((current) => current.map((entry) => {
+      if (entry.id !== id) return entry;
+      if (!entry.paid) return { ...entry, paid: true, paidAt: now };
+      const note = undo?.note?.trim();
+      if (!undo || (undoNeedsNote(undo.reason) && !note)) return entry;
+      const record: PaymentUndo = { at: now, reason: undo.reason, ...(note ? { note } : {}), ...(entry.paidAt ? { paidAt: entry.paidAt } : {}) };
+      return { ...entry, paid: false, paidAt: undefined, paymentUndos: [...(entry.paymentUndos ?? []), record] };
+    }));
+  };
+
+  // A delivered booking is final: it leaves the active trips and cannot be restarted.
+  const markBookingDelivered = (bookingId: string) => {
+    const now = new Date().toISOString();
+    setBookingRequests((current) => {
+      const next = current.map((request) =>
+        request.id === bookingId && request.status === 'accepted'
+          ? { ...request, status: 'delivered' as const, deliveredAt: now, updatedAt: now }
+          : request,
+      );
+      AsyncStorage.setItem('kovex.bookingRequests', JSON.stringify(next))
+        .catch((error: unknown) => console.error('Could not save delivered trip:', error));
+      return next;
+    });
+  };
   const saveActiveTrip = (next: { bookingId: string; stage: number } | null) => {
+    if (next && next.stage >= 3) {
+      const finished = bookingRequests.find((request) => request.id === next.bookingId);
+      if (finished) recordTripEarning(finished);
+      markBookingDelivered(next.bookingId);
+    }
     setActiveTrip(next);
     (next ? AsyncStorage.setItem(activeTripKey, JSON.stringify(next)) : AsyncStorage.removeItem(activeTripKey))
       .catch((error: unknown) => console.error('Could not save active trip:', error));
@@ -1130,6 +1204,7 @@ export function useRoleHome(props: RoleHomeProps) {
     setNavigatorOpen(true);
   };
   const openNavigatorFor = (booking: BookingRequest) => {
+    if (booking.status !== 'accepted') return;
     if (!activeTrip || activeTrip.bookingId !== booking.id) saveActiveTrip({ bookingId: booking.id, stage: 0 });
     setNavigatorOpen(true);
   };
@@ -1362,6 +1437,8 @@ export function useRoleHome(props: RoleHomeProps) {
     skipOrder,
     acceptOrder,
     openNavigatorFor,
+    walletEntries,
+    toggleWalletPaid,
     confirmLogout,
   };
 }

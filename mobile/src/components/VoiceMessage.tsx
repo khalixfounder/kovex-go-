@@ -19,7 +19,7 @@ export default function VoiceMessage({ uri, durationSeconds, isUser }: VoiceMess
   const currentTime = Number.isFinite(status.currentTime) ? Math.max(0, status.currentTime) : 0;
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
   const foreground = isUser ? '#FFFFFF' : '#2563EB';
-  const muted = isUser ? 'rgba(255,255,255,0.42)' : '#CBD5E1';
+  const muted = isUser ? 'rgba(255,255,255,0.42)' : '#D4D4D4';
 
   const togglePlayback = async () => {
     try {
@@ -42,7 +42,7 @@ export default function VoiceMessage({ uri, durationSeconds, isUser }: VoiceMess
         onPress={() => void togglePlayback()}
         accessibilityRole="button"
         accessibilityLabel={status.playing ? 'Pause voice message' : 'Play voice message'}
-        style={[styles.playButton, { backgroundColor: isUser ? 'rgba(255,255,255,0.18)' : '#DBEAFE' }]}
+        style={[styles.playButton, { backgroundColor: isUser ? 'rgba(255,255,255,0.18)' : '#EBEBEB' }]}
       >
         <MaterialCommunityIcons name={status.playing ? 'pause' : 'play'} size={21} color={foreground} />
       </Pressable>

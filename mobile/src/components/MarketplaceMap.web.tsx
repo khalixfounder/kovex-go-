@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import type { LocationPoint } from './locationTypes';
-import { addOpenStreetMapTiles, loadLeaflet, removeMapSafely } from './leafletMaps.web';
+import { addOpenStreetMapTiles, loadLeaflet, pinIcon, removeMapSafely } from './leafletMaps.web';
 import type { LatLng, LeafletMap } from './leafletMaps.web';
 
 type LoadMarker = {
@@ -57,6 +57,7 @@ export default function MarketplaceMap({ loads, onSelect }: Props) {
           const marker = leaflet.marker([point.latitude, point.longitude], {
             title: `${point.title} · ${point.description}`,
             alt: point.title,
+            icon: pinIcon(leaflet, '#111111', point.description),
           }).addTo(map!);
           marker.on('click', () => onSelectRef.current(point.id));
         });
@@ -80,11 +81,11 @@ export default function MarketplaceMap({ loads, onSelect }: Props) {
   }, [id, signature]);
 
   return (
-    <View style={{ flex: 1, minHeight: 280, backgroundColor: '#E2E8F0' }}>
+    <View style={{ flex: 1, minHeight: 280, backgroundColor: '#EBEBEB' }}>
       <View nativeID={id} style={{ flex: 1, minHeight: 280 }} />
       {(loading || !!mapError) && (
         <View style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-          <Text style={{ color: mapError ? '#B91C1C' : '#334155', fontWeight: '700' }}>
+          <Text style={{ color: mapError ? '#DC2626' : '#6B6B6B', fontWeight: '700' }}>
             {mapError || 'Xarita yuklanmoqda…'}
           </Text>
         </View>

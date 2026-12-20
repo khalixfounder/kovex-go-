@@ -7,6 +7,7 @@ import { CarrierHome } from './carrier/CarrierHome';
 import { DriverExpenses } from './driver/DriverExpenses';
 import { DriverHome } from './driver/DriverHome';
 import { DriverOverlays } from './driver/DriverOverlays';
+import { DriverWalletTab } from './driver/DriverWalletTab';
 import { ForwarderHome } from './forwarder/ForwarderHome';
 import { ForwarderLoads } from './forwarder/ForwarderLoads';
 import { AppTopBar } from './shared/AppTopBar';
@@ -75,6 +76,7 @@ export function RoleHome(props: RoleHomeProps) {
         onOpenProfile={() => { setProfileSection('overview'); onTabChange('profile'); }}
       />
       <ScrollView
+        key={`${activeTab}-${screen}`}
         style={styles.homeBody}
         contentContainerStyle={styles.homeBodyContent}
         keyboardShouldPersistTaps="handled"
@@ -87,6 +89,7 @@ export function RoleHome(props: RoleHomeProps) {
       {screen === 'main' && activeTab === 'loads' && (
         role === 'forwarder' ? <ForwarderLoads /> : role === 'shipper' ? <ShipperLoads /> : <LoadMarket />
       )}
+      {screen === 'main' && activeTab === 'wallet' && role === 'driver' && <DriverWalletTab />}
       {screen === 'main' && activeTab === 'fleet' && role === 'carrier' && <CarrierFleet />}
       {screen === 'main' && activeTab === 'fleet' && role === 'forwarder' && <LoadMarket />}
       {screen === 'create' && role === 'shipper' && <CreateLoad />}

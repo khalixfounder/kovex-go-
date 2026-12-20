@@ -1,8 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import NavMap from './NavMap';
 import {
   bearing, distanceKm, fetchNavRoute, formatDistance, formatDuration, instruction, maneuverIcon,
@@ -12,6 +11,8 @@ import type { LocationPoint } from './locationTypes';
 import ContactCard from './ContactCard';
 import { roleLabel } from '../shared/contact';
 import { earlyPrompt, nowPrompt, resetVoices, speak, stagePrompts, stopSpeaking } from './navVoice';
+import * as ImagePicker from 'expo-image-picker';
+import { type GpsFix, type ProofPhoto, type StageProof, checkArrival, photosMissing } from '../domain/tripProof';
 
 // Full-screen driver navigator for an accepted load.
 // Stages: 0 drive to pickup → 1 loading → 2 drive to drop-off → 3 delivered.
@@ -37,7 +38,7 @@ type Props = {
   stage: number;
   language: string;
   fallbackStart: LocationPoint | null;
-  onStage: (stage: number) => void;
+  onStage: (stage: number, proof: StageProof) => void;
   onClose: () => void;
   me?: { phone: string; name: string };
 };
@@ -64,6 +65,18 @@ const copy = {
   nearHint: { uz: 'Manzilga yetib keldingiz', ru: 'Вы на месте', en: 'You are here' },
   loadingHint: { uz: 'Yukni tekshiring, hujjatlarni (CMR) oling va suratga oling.', ru: 'Проверьте груз, возьмите документы (CMR) и сделайте фото.', en: 'Check the cargo, take the documents (CMR) and photos.' },
   earned: { uz: 'Daromad', ru: 'Заработок', en: 'Earned' },
+  noGps: { uz: 'GPS yoqing: joylashuvingiz aniqlanmadi', ru: 'Включите GPS: местоположение не определено', en: 'Turn on GPS: location unknown' },
+  staleGps: { uz: 'GPS yangilanmoqda…', ru: 'GPS обновляется…', en: 'Updating GPS…' },
+  weakGps: { uz: 'GPS aniqligi past', ru: 'Низкая точность GPS', en: 'GPS accuracy too low' },
+  toGo: { uz: 'Manzilgacha', ru: 'До адреса', en: 'To the address' },
+  verifiedAt: { uz: 'Joyingiz tasdiqlandi', ru: 'Местоположение подтверждено', en: 'Location confirmed' },
+  cargoPhoto: { uz: 'Yuk rasmi', ru: 'Фото груза', en: 'Cargo photo' },
+  cmrPhoto: { uz: 'CMR / yo‘l varaqasi', ru: 'CMR / путевой лист', en: 'CMR / waybill' },
+  podCargo: { uz: 'Tushirilgan yuk', ru: 'Выгруженный груз', en: 'Unloaded cargo' },
+  podDoc: { uz: 'Imzolangan CMR', ru: 'Подписанный CMR', en: 'Signed CMR' },
+  takePhotos: { uz: 'Rasmga oling', ru: 'Сделайте фото', en: 'Take the photos' },
+  proofHint: { uz: 'Rasm shu joyda, kamera orqali olinadi. Vaqt va GPS nuqtasi bilan saqlanadi.', ru: 'Фото делается на месте камерой и сохраняется со временем и точкой GPS.', en: 'Photos are taken on the spot with the camera and saved with time and GPS.' },
+  cameraDenied: { uz: 'Kameraga ruxsat bering', ru: 'Разрешите доступ к камере', en: 'Allow camera access' },
   doneHint: { uz: 'Yuk egasi tasdiqlagach to‘lov o‘tkaziladi.', ru: 'Оплата поступит после подтверждения грузовладельцем.', en: 'Payment is released once the shipper confirms.' },
 };
 
@@ -82,11 +95,16 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
   const demoMetres = useRef(0);
   const routeFor = useRef('');
   const [voiceOn, setVoiceOn] = useState(true);
+  const [fix, setFix] = useState<GpsFix | null>(null);
+  const [photos, setPhotos] = useState<ProofPhoto[]>([]);
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setClock(Date.now()), 5000); return () => clearInterval(t); }, []);
+  useEffect(() => { setPhotos([]); }, [stage]);
   const spoken = useRef(new Set<string>());
   const routeSerial = useRef(0);
 
   const target = stage <= 1 ? trip?.originPoint ?? null : trip?.destinationPoint ?? null;
-  const targetColor = stage <= 1 ? '#16A34A' : '#F97316';
+  const targetColor = stage <= 1 ? '#15803D' : '#111111';
   const hasTrip = Boolean(trip);
   const position = useMemo<Coord | null>(
     () => demoPos ?? gps ?? (fallbackStart ? { latitude: fallbackStart.latitude, longitude: fallbackStart.longitude } : hasTrip ? TASHKENT : null),
@@ -100,7 +118,10 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
     if (Platform.OS === 'web') {
       if (typeof navigator !== 'undefined' && navigator.geolocation) {
         const watchId = navigator.geolocation.watchPosition(
-          (p) => setGps({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
+          (p) => {
+            setGps({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+            setFix({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy ?? null, at: Date.now() });
+          },
           () => undefined,
           { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
         );
@@ -113,6 +134,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         if (status !== 'granted' || cancelled) return undefined;
         return Location.watchPositionAsync({ accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 5 }, (p) => {
           setGps({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+          setFix({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy ?? null, at: Date.now() });
           if (typeof p.coords.heading === 'number' && p.coords.heading >= 0) setHeading(p.coords.heading);
         }).then((sub) => { if (cancelled) sub.remove(); else subscription = sub; });
       }).catch(() => undefined);
@@ -140,12 +162,17 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
     routeFor.current = key;
     const from = position as Coord;
     const controller = new AbortController();
+    let settled = false;
     setRouting(true);
     fetchNavRoute(from, target, controller.signal)
       .then(setRoute)
       .catch((error) => { if ((error as Error).name !== 'AbortError') setRoute(straightRoute(from, target)); })
-      .finally(() => setRouting(false));
-    return () => controller.abort();
+      .finally(() => { settled = true; setRouting(false); });
+    return () => {
+      controller.abort();
+      // Aborted before it finished (e.g. a parent re-render): let the next run fetch again.
+      if (!settled && routeFor.current === key) routeFor.current = '';
+    };
   // position is read once per new key on purpose
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trip, target, stage, positionKnown, progress?.offRoute, demo]);
@@ -156,7 +183,8 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
     const step = Math.max(25, route.distance / 220);
     const timer = setInterval(() => {
       demoMetres.current = Math.min(route.distance, demoMetres.current + step);
-      setDemoPos(pointAlong(route, demoMetres.current));
+      const p = pointAlong(route, demoMetres.current);
+      setDemoPos(p);
       if (demoMetres.current >= route.distance) setDemo(false);
     }, 250);
     return () => clearInterval(timer);
@@ -211,13 +239,47 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
   const stageTitle = [copy.toPickup, copy.loading, copy.toDrop, copy.delivered][Math.min(stage, 3)][lang];
   const stageIcon: IconName = (['package-up', 'dolly', 'truck-fast', 'check-decagram'] as IconName[])[Math.min(stage, 3)];
 
+  // Dev only: while the demo truck is placed, it stands in for GPS so real fixes cannot pull it back.
+  const activeFix: GpsFix | null = __DEV__ && demoPos ? { ...demoPos, accuracy: 5, at: clock } : fix;
+  const arrival = checkArrival(activeFix, target, clock);
+  const missing = photosMissing(stage, photos);
+  const needPhotos = missing.cargo + missing.document > 0;
+  const canAdvance = arrival.ok && !needPhotos;
+  const blockedText = !arrival.ok
+    ? arrival.reason === 'no-gps' ? copy.noGps[lang]
+      : arrival.reason === 'stale' ? copy.staleGps[lang]
+      : arrival.reason === 'inaccurate' ? `${copy.weakGps[lang]} (±${Math.round(fix?.accuracy ?? 0)} m)`
+      : `${copy.toGo[lang]} ${formatDistance(arrival.distance ?? 0, lang)}`
+    : needPhotos ? copy.takePhotos[lang] : '';
+  const takePhoto = async (kind: ProofPhoto['kind']) => {
+    try {
+      if (Platform.OS !== 'web') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) { Alert.alert(copy.cameraDenied[lang]); return; }
+      }
+      const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.35, base64: Platform.OS === 'web' });
+      const asset = result.canceled ? undefined : result.assets[0];
+      if (!asset) return;
+      const uri = Platform.OS === 'web' && asset.base64 ? `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}` : asset.uri;
+      setPhotos((current) => [...current.filter((p) => p.kind !== kind), { uri, kind, at: new Date().toISOString() }]);
+    } catch (error) {
+      console.error('Could not take proof photo:', error);
+    }
+  };
   const advance = () => {
+    if (!canAdvance) return;
+    const proof: StageProof = {
+      stage,
+      at: new Date().toISOString(),
+      position: activeFix ? { latitude: activeFix.latitude, longitude: activeFix.longitude, accuracy: activeFix.accuracy } : null,
+      photos,
+    };
+    // The truck stays where it is: loading happens at the pickup, and the next route starts there.
     setDemo(false);
-    setDemoPos(null);
     setRoute(null);
     routeFor.current = '';
     setFollow(true);
-    onStage(stage + 1);
+    onStage(stage + 1, proof);
   };
   const openExternal = () => {
     if (!target) return;
@@ -240,7 +302,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         )}
 
         {stage !== 1 && stage < 3 && (
-          <LinearGradient colors={['#1D4ED8', '#1E40AF']} style={styles.banner}>
+          <View style={[styles.banner, { backgroundColor: '#111111' }]}>
             <View style={styles.bannerIcon}>
               <MaterialCommunityIcons name={(near ? 'flag-checkered' : maneuverIcon(nextStep)) as IconName} size={38} color="#FFFFFF" />
             </View>
@@ -263,13 +325,13 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 <MaterialCommunityIcons name={maneuverIcon(afterStep) as IconName} size={20} color="#FFFFFF" />
               </View>
             )}
-          </LinearGradient>
+          </View>
         )}
 
         {stage < 3 && (
           <View style={styles.sideButtons}>
             <Pressable onPress={onClose} style={styles.roundButton} accessibilityRole="button" accessibilityLabel={copy.close[lang]}>
-              <MaterialCommunityIcons name="close" size={22} color="#0F172A" />
+              <MaterialCommunityIcons name="close" size={22} color="#111111" />
             </Pressable>
             <Pressable
               onPress={() => setVoiceOn((value) => !value)}
@@ -277,7 +339,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
               accessibilityRole="button"
               accessibilityLabel={voiceOn ? copy.voiceOn[lang] : copy.voiceOff[lang]}
             >
-              <MaterialCommunityIcons name={voiceOn ? 'volume-high' : 'volume-off'} size={22} color={voiceOn ? '#2563EB' : '#94A3B8'} />
+              <MaterialCommunityIcons name={voiceOn ? 'volume-high' : 'volume-off'} size={22} color={voiceOn ? '#2563EB' : '#A3A3A3'} />
             </Pressable>
             {!follow && (
               <Pressable onPress={() => setFollow(true)} style={styles.roundButton} accessibilityRole="button" accessibilityLabel={copy.recenter[lang]}>
@@ -290,9 +352,9 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
         <View style={[styles.panel, stage >= 3 && styles.panelDone]}>
           {stage >= 3 ? (
             <View style={styles.done}>
-              <LinearGradient colors={['#22C55E', '#16A34A']} style={styles.doneBadge}>
+              <View style={[styles.doneBadge, { backgroundColor: '#15803D' }]}>
                 <MaterialCommunityIcons name="check-bold" size={44} color="#FFFFFF" />
-              </LinearGradient>
+              </View>
               <Text style={styles.doneTitle}>{copy.delivered[lang]}</Text>
               <Text style={styles.doneRoute}>{trip.from} → {trip.to}</Text>
               <Text style={styles.doneLabel}>{copy.earned[lang]}</Text>
@@ -305,9 +367,9 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
           ) : (
             <>
               <View style={styles.stageRow}>
-                <View style={[styles.stageChip, { backgroundColor: stage <= 1 ? '#DCFCE7' : '#FFEDD5' }]}>
-                  <MaterialCommunityIcons name={stageIcon} size={16} color={stage <= 1 ? '#15803D' : '#C2410C'} />
-                  <Text style={[styles.stageText, { color: stage <= 1 ? '#15803D' : '#C2410C' }]}>{stageTitle}</Text>
+                <View style={[styles.stageChip, { backgroundColor: stage <= 1 ? '#F4F4F4' : '#F4F4F4' }]}>
+                  <MaterialCommunityIcons name={stageIcon} size={16} color={stage <= 1 ? '#15803D' : '#B45309'} />
+                  <Text style={[styles.stageText, { color: stage <= 1 ? '#15803D' : '#B45309' }]}>{stageTitle}</Text>
                 </View>
                 <View style={styles.steps}>
                   {[0, 1, 2].map((index) => (
@@ -361,7 +423,13 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                     <Text style={styles.toolText}>{copy.external[lang]}</Text>
                   </Pressable>
                 )}
-                {stage !== 1 && (
+                {__DEV__ && stage === 1 && !arrival.ok && target && (
+                  <Pressable onPress={() => setDemoPos({ latitude: target.latitude, longitude: target.longitude })} style={styles.tool} accessibilityRole="button">
+                    <MaterialCommunityIcons name="play" size={18} color="#2563EB" />
+                    <Text style={styles.toolText}>{copy.demo[lang]}</Text>
+                  </Pressable>
+                )}
+                {__DEV__ && stage !== 1 && (
                   <Pressable onPress={() => { setFollow(true); setDemo((value) => !value); }} style={styles.tool} accessibilityRole="button">
                     <MaterialCommunityIcons name={demo ? 'pause' : 'play'} size={18} color="#2563EB" />
                     <Text style={styles.toolText}>{demo ? copy.stopDemo[lang] : copy.demo[lang]}</Text>
@@ -369,15 +437,42 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 )}
               </View>
 
-              <Pressable onPress={advance} accessibilityRole="button" style={styles.primaryShadow}>
-                <LinearGradient
-                  colors={near || stage === 1 ? ['#22C55E', '#16A34A'] : stage === 0 ? ['#2563EB', '#1D4ED8'] : ['#FB923C', '#EA580C']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.primary}
-                >
+              {(stage === 1 || (stage === 2 && arrival.ok)) && (
+                <View style={styles.proofBlock}>
+                  <View style={styles.proofRow}>
+                    {(['cargo', 'document'] as const).map((kind) => {
+                      const photo = photos.find((p) => p.kind === kind);
+                      const label = stage === 1 ? (kind === 'cargo' ? copy.cargoPhoto : copy.cmrPhoto) : (kind === 'cargo' ? copy.podCargo : copy.podDoc);
+                      return (
+                        <Pressable key={kind} onPress={() => { void takePhoto(kind); }} style={[styles.proofTile, photo && styles.proofTileDone]} accessibilityRole="button" accessibilityLabel={label[lang]}>
+                          {photo ? <Image source={{ uri: photo.uri }} style={styles.proofImage} /> : <MaterialCommunityIcons name="camera-outline" size={24} color="#111111" />}
+                          <View style={styles.proofLabelRow}>
+                            {photo && <MaterialCommunityIcons name="check-circle" size={14} color="#15803D" />}
+                            <Text style={styles.proofLabel} numberOfLines={1}>{label[lang]}</Text>
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <Text style={styles.proofHint}>{copy.proofHint[lang]}</Text>
+                </View>
+              )}
+
+              <View style={styles.checkRow}>
+                <MaterialCommunityIcons
+                  name={arrival.ok ? 'map-marker-check' : 'map-marker-distance'}
+                  size={16}
+                  color={arrival.ok ? '#15803D' : '#6B6B6B'}
+                />
+                <Text style={[styles.checkText, arrival.ok && styles.checkTextOk]} numberOfLines={1}>
+                  {arrival.ok ? `${copy.verifiedAt[lang]} · ${formatDistance(arrival.distance, lang)}` : blockedText}
+                </Text>
+              </View>
+
+              <Pressable onPress={advance} disabled={!canAdvance} accessibilityRole="button" accessibilityState={{ disabled: !canAdvance }} style={styles.primaryShadow}>
+                <View style={[styles.primary, { backgroundColor: canAdvance ? '#111111' : '#D4D4D4' }]}>
                   <Text style={styles.primaryText}>{stage === 0 ? copy.arrived[lang] : stage === 1 ? copy.loaded[lang] : copy.deliver[lang]}</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
             </>
           )}
@@ -388,56 +483,67 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
 }
 
 const shadow = Platform.select<object>({
-  web: { boxShadow: '0 -8px 30px rgba(15,23,42,0.18)' },
-  default: { shadowColor: '#0F172A', shadowOpacity: 0.18, shadowRadius: 15, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
+  web: { boxShadow: '0 -8px 30px rgba(0,0,0,0.18)' },
+  default: { shadowColor: '#111111', shadowOpacity: 0.18, shadowRadius: 15, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
 });
 const smallShadow = Platform.select<object>({
-  web: { boxShadow: '0 4px 14px rgba(15,23,42,0.22)' },
-  default: { shadowColor: '#0F172A', shadowOpacity: 0.22, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  web: { boxShadow: '0 4px 14px rgba(0,0,0,0.22)' },
+  default: { shadowColor: '#111111', shadowOpacity: 0.22, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
 });
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#E2E8F0' },
-  banner: { position: 'absolute', top: Platform.OS === 'web' ? 12 : 52, left: 12, right: 12, zIndex: 1500, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22, ...smallShadow },
-  bannerIcon: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
+  screen: { flex: 1, backgroundColor: '#EBEBEB' },
+  banner: { position: 'absolute', top: Platform.OS === 'web' ? 12 : 52, left: 12, right: 12, zIndex: 1500, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 16, ...smallShadow },
+  bannerIcon: { width: 58, height: 58, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
   bannerText: { flex: 1, minWidth: 0 },
-  bannerDistance: { color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.5 },
-  bannerMain: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  bannerDistance: { color: '#FFFFFF', fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  bannerMain: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
   bannerRoad: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '600', marginTop: 1 },
   thenBox: { alignItems: 'center', gap: 2, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)' },
-  thenText: { color: 'rgba(255,255,255,0.8)', fontSize: 10, fontWeight: '800' },
+  thenText: { color: 'rgba(255,255,255,0.8)', fontSize: 10, fontWeight: '600' },
   sideButtons: { position: 'absolute', right: 14, top: Platform.OS === 'web' ? 120 : 160, zIndex: 1500, gap: 10 },
   roundButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', ...smallShadow },
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1500, gap: 14, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 26, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF', ...shadow },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1500, gap: 14, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 26, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: '#FFFFFF', ...shadow },
   panelDone: { top: 0, justifyContent: 'center', borderRadius: 0 },
   stageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   stageChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
-  stageText: { fontSize: 13, fontWeight: '900' },
+  stageText: { fontSize: 13, fontWeight: '700' },
   steps: { flexDirection: 'row', gap: 4 },
-  stepBar: { width: 22, height: 5, borderRadius: 3, backgroundColor: '#E2E8F0' },
-  stepBarActive: { backgroundColor: '#2563EB' },
-  stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderRadius: 18, backgroundColor: '#F6F8FC' },
+  stepBar: { width: 22, height: 5, borderRadius: 3, backgroundColor: '#EBEBEB' },
+  stepBarActive: { backgroundColor: '#111111' },
+  stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderRadius: 12, backgroundColor: '#F4F4F4' },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { color: '#0F172A', fontSize: 16, fontWeight: '900' },
-  statLabel: { color: '#64748B', fontSize: 11, fontWeight: '700' },
-  statDivider: { width: 1, height: 30, backgroundColor: '#E2E8F0' },
+  statValue: { color: '#111111', fontSize: 16, fontWeight: '700' },
+  statLabel: { color: '#6B6B6B', fontSize: 11, fontWeight: '700' },
+  statDivider: { width: 1, height: 30, backgroundColor: '#EBEBEB' },
   address: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   addressDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: '#FFFFFF', ...smallShadow },
   addressTexts: { flex: 1, minWidth: 0 },
-  addressCity: { color: '#0F172A', fontSize: 17, fontWeight: '900' },
-  addressLine: { color: '#64748B', fontSize: 13, marginTop: 1 },
-  hint: { color: '#334155', fontSize: 14, lineHeight: 20, padding: 12, borderRadius: 14, backgroundColor: '#F0FDF4' },
+  addressCity: { color: '#111111', fontSize: 17, fontWeight: '700' },
+  addressLine: { color: '#6B6B6B', fontSize: 13, marginTop: 1 },
+  hint: { color: '#6B6B6B', fontSize: 14, lineHeight: 20, padding: 12, borderRadius: 14, backgroundColor: '#F4F4F4' },
   tools: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 14, backgroundColor: '#EFF6FF' },
-  toolText: { color: '#1D4ED8', fontSize: 12, fontWeight: '800' },
-  primaryShadow: { borderRadius: 20 },
-  primary: { alignItems: 'center', justifyContent: 'center', minHeight: 60, borderRadius: 20, backgroundColor: '#16A34A', alignSelf: 'stretch' },
-  primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  tool: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 14, backgroundColor: '#F4F4F4' },
+  toolText: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  primaryShadow: { borderRadius: 12 },
+  proofBlock: { gap: 8 },
+  proofRow: { flexDirection: 'row', gap: 10 },
+  proofTile: { flex: 1, height: 96, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D4D4D4', backgroundColor: '#F4F4F4', overflow: 'hidden' },
+  proofTileDone: { borderStyle: 'solid', borderColor: '#15803D' },
+  proofImage: { ...StyleSheet.absoluteFillObject, opacity: 0.35 },
+  proofLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
+  proofLabel: { color: '#111111', fontSize: 12, fontWeight: '600' },
+  proofHint: { color: '#6B6B6B', fontSize: 11, lineHeight: 15 },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  checkText: { flex: 1, color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
+  checkTextOk: { color: '#15803D' },
+  primary: { alignItems: 'center', justifyContent: 'center', minHeight: 60, borderRadius: 12, backgroundColor: '#15803D', alignSelf: 'stretch' },
+  primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
   done: { alignItems: 'center', gap: 8, maxWidth: 480, width: '100%', alignSelf: 'center' },
   doneBadge: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  doneTitle: { color: '#0F172A', fontSize: 28, fontWeight: '900' },
-  doneRoute: { color: '#475569', fontSize: 16, fontWeight: '700' },
-  doneLabel: { color: '#64748B', fontSize: 13, fontWeight: '700', marginTop: 18 },
-  donePrice: { color: '#16A34A', fontSize: 40, fontWeight: '900', letterSpacing: -1 },
-  doneHint: { color: '#64748B', fontSize: 13, textAlign: 'center', marginBottom: 18 },
+  doneTitle: { color: '#111111', fontSize: 28, fontWeight: '700' },
+  doneRoute: { color: '#6B6B6B', fontSize: 16, fontWeight: '700' },
+  doneLabel: { color: '#6B6B6B', fontSize: 13, fontWeight: '700', marginTop: 18 },
+  donePrice: { color: '#15803D', fontSize: 40, fontWeight: '700', letterSpacing: -1 },
+  doneHint: { color: '#6B6B6B', fontSize: 13, textAlign: 'center', marginBottom: 18 },
 });

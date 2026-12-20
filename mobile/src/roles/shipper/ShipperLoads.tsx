@@ -90,7 +90,7 @@ export function ShipperLoads() {
                 <View style={styles.bookingOwnerHeading}>
                   <Text style={styles.offerText}>{request.carrierName}{request.tonnes ? ` · ${formatTonnes(request.tonnes)} t` : ''}</Text>
                   <Text style={styles.offerStatus}>
-                    {request.status === 'accepted' ? 'Tasdiqlandi' : request.status === 'rejected' ? 'Rad etildi' : 'Bron so‘rovi'}
+                    {request.status === 'delivered' ? 'Yetkazildi' : request.status === 'accepted' ? 'Tasdiqlandi' : request.status === 'rejected' ? 'Rad etildi' : 'Bron so‘rovi'}
                   </Text>
                 </View>
                 {!!request.assignedDriver && (

@@ -39,7 +39,7 @@ export function computeCapacity(
   loadId: string,
   claims: CapacityClaim[],
 ): Capacity {
-  const accepted = claims.filter((claim) => claim.loadId === loadId && claim.status === 'accepted');
+  const accepted = claims.filter((claim) => claim.loadId === loadId && (claim.status === 'accepted' || claim.status === 'delivered'));
   if (!total || total <= 0) {
     const full = accepted.length > 0;
     return { known: false, total: 0, taken: 0, remaining: 0, full };

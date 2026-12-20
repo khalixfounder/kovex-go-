@@ -35,7 +35,7 @@ export default function ForwarderWorkspace({ language = 'uz-Latn', mode, loads, 
     return (
       <View style={styles.container}>
         <View style={styles.hero}>
-          <View style={styles.icon}><MaterialCommunityIcons name="swap-horizontal" size={27} color="#1D4ED8" /></View>
+          <View style={styles.icon}><MaterialCommunityIcons name="swap-horizontal" size={27} color="#111111" /></View>
           <Text style={styles.title}>{t.title}</Text>
           <Text style={styles.subtitle}>{t.subtitle}</Text>
           <Pressable onPress={onOpenLoads} style={styles.action}>
@@ -58,7 +58,7 @@ export default function ForwarderWorkspace({ language = 'uz-Latn', mode, loads, 
       <Text style={styles.subtitle}>{t.listSubtitle}</Text>
       {loads.length === 0 ? (
         <View style={styles.empty}>
-          <MaterialCommunityIcons name="magnify" size={28} color="#94A3B8" />
+          <MaterialCommunityIcons name="magnify" size={28} color="#A3A3A3" />
           <Text style={styles.emptyText}>{t.empty}</Text>
         </View>
       ) : loads.map((load) => {
@@ -85,21 +85,21 @@ export default function ForwarderWorkspace({ language = 'uz-Latn', mode, loads, 
 
 const styles = StyleSheet.create({
   container: { gap: 12, paddingBottom: 16 },
-  hero: { alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 1, borderColor: '#E8EDF5', padding: 20, gap: 11, shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 2 },
-  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#DBEAFE' },
-  title: { color: '#0F172A', fontSize: 20, fontWeight: '800' },
-  subtitle: { color: '#64748B', fontSize: 13, lineHeight: 19 },
-  action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#2563EB', marginTop: 4 },
-  actionText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  summary: { backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#DBEAFE', borderRadius: 18, padding: 18 },
-  summaryNumber: { color: '#1D4ED8', fontSize: 24, fontWeight: '900' },
-  summaryLabel: { color: '#475569', fontSize: 13, marginTop: 3 },
-  note: { color: '#64748B', fontSize: 12, lineHeight: 18 },
-  loadCard: { gap: 8, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E8EDF5', padding: 17, shadowColor: '#0F172A', shadowOpacity: 0.05, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
-  route: { color: '#0F172A', fontSize: 16, fontWeight: '800' },
-  cargo: { color: '#64748B', fontSize: 13 },
-  price: { color: '#1D4ED8', fontSize: 15, fontWeight: '800' },
-  savedAction: { backgroundColor: '#16A34A' },
-  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, backgroundColor: '#F1F5F9', borderRadius: 16 },
-  emptyText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
+  hero: { alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#EBEBEB', padding: 20, gap: 11, shadowColor: '#111111', shadowOpacity: 0.06, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 2 },
+  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#EBEBEB' },
+  title: { color: '#111111', fontSize: 20, fontWeight: '600' },
+  subtitle: { color: '#6B6B6B', fontSize: 13, lineHeight: 19 },
+  action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#111111', marginTop: 4 },
+  actionText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  summary: { backgroundColor: '#F4F4F4', borderWidth: 1, borderColor: '#EBEBEB', borderRadius: 12, padding: 18 },
+  summaryNumber: { color: '#111111', fontSize: 24, fontWeight: '700' },
+  summaryLabel: { color: '#6B6B6B', fontSize: 13, marginTop: 3 },
+  note: { color: '#6B6B6B', fontSize: 12, lineHeight: 18 },
+  loadCard: { gap: 8, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#EBEBEB', padding: 17, shadowColor: '#111111', shadowOpacity: 0.05, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+  route: { color: '#111111', fontSize: 16, fontWeight: '600' },
+  cargo: { color: '#6B6B6B', fontSize: 13 },
+  price: { color: '#111111', fontSize: 15, fontWeight: '600' },
+  savedAction: { backgroundColor: '#15803D' },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, backgroundColor: '#F4F4F4', borderRadius: 12 },
+  emptyText: { color: '#6B6B6B', fontSize: 13, fontWeight: '600' },
 });
