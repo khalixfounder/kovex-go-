@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   fill: { height: '100%', backgroundColor: '#0B7A48' },
   note: { color: '#5D6A62', fontSize: 12, lineHeight: 17 },
   group: { gap: 8 },
-  groupTitle: { color: '#5D6A62', fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginLeft: 4 },
+  groupTitle: { color: '#5D6A62', fontSize: 14, fontWeight: '600', marginLeft: 4 },
   groupCard: { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F1F5F2' },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F2' },

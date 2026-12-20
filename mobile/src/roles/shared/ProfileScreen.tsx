@@ -494,7 +494,7 @@ const ps = StyleSheet.create({
   docChipText: { color: '#B45309', fontSize: 12, fontWeight: '700', flexShrink: 1 },
   docCta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, borderRadius: 14, backgroundColor: '#0B7A48' },
   docCtaText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  groupLabel: { color: '#5D6A62', fontSize: 12, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 8, marginBottom: 8, marginLeft: 6 },
+  groupLabel: { color: '#5D6A62', fontSize: 14, fontWeight: '600', marginTop: 8, marginBottom: 8, marginLeft: 6 },
   group: { borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', overflow: 'hidden', marginBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F1F5F2' },
   rowLast: { borderBottomWidth: 0 },

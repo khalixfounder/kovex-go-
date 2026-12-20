@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   dotTo: { backgroundColor: '#0B7A48' },
   routeFields: { flex: 1, minWidth: 0 },
   routeRow: { justifyContent: 'center', minHeight: 54 },
-  routeLabel: { color: '#97A39C', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
+  routeLabel: { color: '#5D6A62', fontSize: 12, fontWeight: '600' },
   routeValue: { color: '#15211A', fontSize: 15, fontWeight: '700', marginTop: 2 },
   routeMuted: { color: '#5D6A62', fontWeight: '600' },
   routeTo: { fontSize: 17, fontWeight: '700' },

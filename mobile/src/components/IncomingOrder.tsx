@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   dotTo: { backgroundColor: '#0B7A48' },
   line: { flex: 1, width: 2, marginVertical: 3, backgroundColor: '#CCD6CF' },
   stops: { flex: 1, minWidth: 0, gap: 12 },
-  stopLabel: { color: '#97A39C', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
+  stopLabel: { color: '#5D6A62', fontSize: 12, fontWeight: '600' },
   stopCity: { color: '#15211A', fontSize: 17, fontWeight: '700' },
   stopAddress: { color: '#5D6A62', fontSize: 12, marginTop: 1 },
   cargo: { flexDirection: 'row', alignItems: 'center', gap: 8 },

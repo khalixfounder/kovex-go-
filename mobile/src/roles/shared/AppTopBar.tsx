@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   logo: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   menu: { borderRadius: 13 },
   titles: { flex: 1, minWidth: 0 },
-  subtitle: { color: '#5D6A62', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
+  subtitle: { color: '#5D6A62', fontSize: 13, fontWeight: '600' },
   title: { color: '#15211A', fontSize: 18, fontWeight: '700', marginTop: 1 },
   avatarRing: { borderRadius: 16 },
   avatarGradient: { width: 42, height: 42, borderRadius: 21, padding: 2 },

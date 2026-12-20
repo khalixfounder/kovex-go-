@@ -51,6 +51,8 @@ const copy = {
   emptyTitle: { uz: 'Hali yakunlangan reys yo‘q', ru: 'Завершённых рейсов пока нет', en: 'No finished trips yet' },
   emptySub: { uz: 'Reysni navigatorda «Yukni topshirdim» bilan yakunlang — pul shu yerda ko‘rinadi.', ru: 'Завершите рейс в навигаторе кнопкой «Груз сдан» — деньги появятся здесь.', en: 'Finish a trip in the navigator with “Delivered” and the money shows up here.' },
   find: { uz: 'Yuk topish', ru: 'Найти груз', en: 'Find loads' },
+  startTitle: { uz: 'Birinchi reysingizni toping', ru: 'Найдите первый рейс', en: 'Find your first trip' },
+  startSub: { uz: 'Reysni yakunlaganingizda daromad, to‘lovlar va haftalik grafik shu yerda paydo bo‘ladi.', ru: 'Когда завершите рейс, здесь появятся доход, оплаты и график за неделю.', en: 'Once you finish a trip, your earnings, payments and weekly chart show up here.' },
   withdrawTitle: { uz: 'Pul yechish', ru: 'Вывод денег', en: 'Withdrawals' },
   withdrawBody: {
     uz: 'Hozircha to‘lov yuk egasi bilan to‘g‘ridan-to‘g‘ri (naqd yoki bank orqali) amalga oshiriladi. Kartaga avtomatik yechish to‘lov tizimi (Payme, Click yoki Uzcard) ulangach ishga tushadi.',
@@ -153,6 +155,18 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
         <Action icon="magnify" label={copy.find[lang]} onPress={onFindLoads} />
       </View>
 
+      {entries.length === 0 ? (
+        <View style={styles.start}>
+          <View style={styles.emptyIcon}><MaterialCommunityIcons name="truck-fast-outline" size={30} color="#0B7A48" /></View>
+          <Text style={styles.emptyTitle}>{copy.startTitle[lang]}</Text>
+          <Text style={styles.emptySub}>{copy.startSub[lang]}</Text>
+          <Pressable onPress={onFindLoads} style={styles.startButton} accessibilityRole="button">
+            <MaterialCommunityIcons name="magnify" size={20} color="#FFFFFF" />
+            <Text style={styles.startButtonText}>{copy.find[lang]}</Text>
+          </Pressable>
+        </View>
+      ) : (
+      <>
       <View style={styles.statRow}>
         <Stat icon="arrow-down-circle" tint="#0B7A48" bg="#F1F5F2" label={copy.income[lang]} value={formatMoney(totals.earned, currency)} />
         <Stat icon="arrow-up-circle" tint="#DC2626" bg="#F1F5F2" label={copy.spent[lang]} value={formatMoney(totals.spent, currency)} />
@@ -236,6 +250,8 @@ export default function DriverWallet({ language, entries, expenses, onTogglePaid
           </View>
         </View>
       ))}
+      </>
+      )}
 
       <Modal visible={!!undoFor} transparent animationType="fade" onRequestClose={closeUndo}>
         <Pressable style={styles.backdrop} onPress={closeUndo}>
@@ -364,12 +380,15 @@ const styles = StyleSheet.create({
   owedLabel: { color: '#B45309', fontSize: 12, fontWeight: '600' },
   owedValue: { color: '#15211A', fontSize: 20, fontWeight: '700', marginTop: 1 },
   owedSub: { color: '#B45309', fontSize: 11, fontWeight: '600', marginTop: 2 },
-  owedDone: { color: '#0B7A48', fontSize: 13, fontWeight: '600' },
+  owedDone: { color: '#5D6A62', fontSize: 13, fontWeight: '600' },
 
   card: { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3EAE5', ...shadow(0.05, 8, 3) },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   cardTitle: { color: '#15211A', fontSize: 15, fontWeight: '700' },
   cardValue: { color: '#15211A', fontSize: 15, fontWeight: '700' },
+  start: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E3EAE5', paddingVertical: 28, paddingHorizontal: 22, marginTop: 4 },
+  startButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#0B7A48', borderRadius: 14, minHeight: 50, paddingHorizontal: 26, marginTop: 18 },
+  startButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   chart: { flexDirection: 'row', gap: 2, marginTop: 14, borderBottomWidth: 1, borderBottomColor: '#E3EAE5' },
   barSlot: { flex: 1, alignItems: 'center' },
   barTrack: { height: 100, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
