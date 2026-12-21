@@ -1,4 +1,6 @@
 import SosButton from './SosButton';
+import CancelBookingSheet from './CancelBookingSheet';
+import type { CancelReason } from '../domain/bookingCancel';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +46,8 @@ type Props = {
   me?: { phone: string; name: string };
   /** Opens the SOS contacts in Profile; the navigator closes first. */
   onEditContacts?: () => void;
+  /** Cancel the trip before loading (stages 0–1); the sheet asks for the reason. */
+  onCancelTrip?: (input: { reason?: CancelReason; note?: string }) => void;
 };
 
 const copy = {
@@ -85,7 +89,8 @@ const copy = {
 
 const TASHKENT: Coord = { latitude: 41.3111, longitude: 69.2797 };
 
-export default function NavigatorScreen({ trip, stage, language, fallbackStart, onStage, onClose, me, onEditContacts }: Props) {
+export default function NavigatorScreen({ trip, stage, language, fallbackStart, onStage, onClose, me, onEditContacts, onCancelTrip }: Props) {
+  const [cancelOpen, setCancelOpen] = useState(false);
   const lang: Lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
   const [gps, setGps] = useState<Coord | null>(null);
   const [demoPos, setDemoPos] = useState<Coord | null>(null);
@@ -437,6 +442,12 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                     <Text style={styles.toolText}>{copy.external[lang]}</Text>
                   </Pressable>
                 )}
+                {!!onCancelTrip && stage <= 1 && (
+                  <Pressable onPress={() => setCancelOpen(true)} style={styles.tool} accessibilityRole="button">
+                    <MaterialCommunityIcons name="close-circle-outline" size={18} color="#DC2626" />
+                    <Text style={[styles.toolText, { color: '#DC2626' }]}>{lang === 'ru' ? 'Отменить рейс' : lang === 'en' ? 'Cancel trip' : 'Reysni bekor qilish'}</Text>
+                  </Pressable>
+                )}
                 {__DEV__ && stage === 1 && !arrival.ok && target && (
                   <Pressable onPress={() => setDemoPos({ latitude: target.latitude, longitude: target.longitude })} style={styles.tool} accessibilityRole="button">
                     <MaterialCommunityIcons name="play" size={18} color="#0B7A48" />
@@ -492,6 +503,16 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
           )}
         </View>
       </View>
+      {!!onCancelTrip && (
+        <CancelBookingSheet
+          visible={cancelOpen && stage <= 1}
+          mode="cancel"
+          language={language}
+          subtitle={trip ? `${trip.from} → ${trip.to}` : undefined}
+          onClose={() => setCancelOpen(false)}
+          onConfirm={(input) => { setCancelOpen(false); onCancelTrip(input); }}
+        />
+      )}
     </Modal>
   );
 }

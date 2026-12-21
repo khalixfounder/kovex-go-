@@ -1,4 +1,6 @@
 import LocationField from '../../components/LocationField';
+import { cancelledLine } from '../../domain/bookingCancel';
+import { cancelLang } from '../../components/CancelBookingSheet';
 import ProfileDocuments, { documentSummary } from '../../components/ProfileDocuments';
 import SosContacts from '../../components/SosContacts';
 import { formatPhone } from '../../shared/contact';
@@ -391,8 +393,10 @@ export function ProfileScreen() {
                             <Text style={styles.loadDetails}>
                               {request.carrierName} · {formatPriceText(request.price)}{request.tonnes ? ` · ${formatTonnes(request.tonnes)} t` : ''}
                             </Text>
-                            <Text style={styles.offerStatus}>
-                              {language === 'ru'
+                            <Text style={[styles.offerStatus, request.status === 'cancelled' && styles.rejectedStatus]}>
+                              {request.status === 'cancelled'
+                                ? cancelledLine(request, cancelLang(language), role === 'shipper' ? 'shipper' : 'driver')
+                                : language === 'ru'
                                 ? request.status === 'delivered' ? 'Доставлено' : request.status === 'accepted' ? 'Подтверждено' : request.status === 'rejected' ? 'Отклонено' : 'Ожидает ответа'
                                 : language === 'en'
                                   ? request.status === 'delivered' ? 'Delivered' : request.status === 'accepted' ? 'Accepted' : request.status === 'rejected' ? 'Declined' : 'Pending'

@@ -34,6 +34,7 @@ export function DriverOverlays() {
     setNavigatorOpen,
     saveActiveTrip,
     activeTripBooking,
+    cancelBooking,
     incomingOrder,
     skipOrder,
     acceptOrder,
@@ -97,6 +98,7 @@ export function DriverOverlays() {
           language={language}
           me={{ phone: phoneKey, name: fullName }}
           onEditContacts={openSosContacts}
+          onCancelTrip={(input) => { void cancelBooking(activeTrip.bookingId, input); }}
           fallbackStart={homeLocation}
           onStage={(stage, proof) => {
             void saveStageProof(activeTrip.bookingId, proof);

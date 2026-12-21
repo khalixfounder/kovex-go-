@@ -8,6 +8,7 @@ import {
   canCancel,
   cancelNeedsNote,
   cancelReasonLabel,
+  cancelledLine,
   isLiveBooking,
 } from './bookingCancel';
 
@@ -82,4 +83,17 @@ test('can request again after cancel', () => {
   const kept = deduplicateBookingRequests([cancelled, again]);
   assert.equal(kept.length, 1);
   assert.equal(kept[0].id, 'b2');
+});
+
+test('cancelledLine for driver and shipper', () => {
+  const at = '2026-12-21T09:00:00.000Z';
+  const cancelled = applyCancel(booking(), { reason: 'breakdown', at });
+  assert.equal(cancelledLine(cancelled, 'uz', 'driver'), 'Bekor qilindi · Mashina buzildi');
+  assert.equal(cancelledLine(cancelled, 'uz', 'shipper'), 'Haydovchi bekor qildi: Mashina buzildi');
+  const other = applyCancel(booking(), { reason: 'other', note: 'Yo‘l yopiq', at });
+  assert.equal(cancelledLine(other, 'uz', 'shipper'), 'Haydovchi bekor qildi: Boshqa — Yo‘l yopiq');
+  const withdrawn = applyCancel(booking({ status: 'requested' }), { at });
+  assert.equal(cancelledLine(withdrawn, 'uz', 'driver'), 'So‘rov qaytarib olindi');
+  assert.equal(cancelledLine(withdrawn, 'uz', 'shipper'), 'Haydovchi so‘rovni qaytarib oldi');
+  assert.equal(cancelledLine(cancelled, 'ru', 'shipper'), 'Водитель отменил: Машина сломалась');
 });

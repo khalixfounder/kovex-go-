@@ -48,3 +48,17 @@ export function applyCancel(
 /** A booking that still holds the load for this driver: not declined, not cancelled. */
 export const isLiveBooking = (booking: Pick<BookingRequest, 'status'> | undefined) =>
   Boolean(booking && booking.status !== 'rejected' && booking.status !== 'cancelled');
+
+const LINE = {
+  driver: { uz: 'Bekor qilindi · ', ru: 'Отменено · ', en: 'Cancelled · ' },
+  shipper: { uz: 'Haydovchi bekor qildi: ', ru: 'Водитель отменил: ', en: 'Driver cancelled: ' },
+  withdrawnDriver: { uz: 'So‘rov qaytarib olindi', ru: 'Запрос отозван', en: 'Request withdrawn' },
+  withdrawnShipper: { uz: 'Haydovchi so‘rovni qaytarib oldi', ru: 'Водитель отозвал запрос', en: 'Driver withdrew the request' },
+};
+
+/** Status line of a cancelled booking, as the driver or the shipper sees it. */
+export function cancelledLine(booking: Pick<BookingRequest, 'cancelReason' | 'cancelNote'>, lang: CancelLang, viewer: 'driver' | 'shipper') {
+  if (!booking.cancelReason) return (viewer === 'driver' ? LINE.withdrawnDriver : LINE.withdrawnShipper)[lang];
+  const note = booking.cancelNote ? ` — ${booking.cancelNote}` : '';
+  return `${LINE[viewer][lang]}${cancelReasonLabel(booking.cancelReason, lang)}${note}`;
+}

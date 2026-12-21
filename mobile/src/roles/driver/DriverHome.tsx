@@ -14,6 +14,10 @@ import { colors } from '../../shared/theme';
 import { formatMoney, mainCurrency, summarize } from '../../domain/wallet';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import CancelBookingSheet from '../../components/CancelBookingSheet';
+import { canCancel } from '../../domain/bookingCancel';
+import type { BookingRequest } from '../../shared/core';
 
 // Driver home: map with loads, go online, expenses and active trips.
 export function DriverHome() {
@@ -53,10 +57,15 @@ export function DriverHome() {
     activeTripBooking,
     openNavigatorFor,
     walletEntries,
+    cancelBooking,
   } = useHome();
-  // Delivered trips are finished: they live in the wallet, not among the active trips.
-  const activeTripLoadIds = driverTripLoadIds.filter((loadId) =>
-    driverTripRequests.find((request) => request.loadId === loadId)?.status !== 'delivered');
+  // Delivered trips live in the wallet and cancelled ones in the profile history, not among the active trips.
+  const activeTripLoadIds = driverTripLoadIds.filter((loadId) => {
+    const status = driverTripRequests.find((request) => request.loadId === loadId)?.status;
+    return status !== 'delivered' && status !== 'cancelled';
+  });
+  const [cancelTarget, setCancelTarget] = useState<{ booking: BookingRequest; mode: 'withdraw' | 'cancel' } | null>(null);
+  const tr = (uz: string, ru: string, en: string) => (language === 'ru' || language === 'tj' ? ru : language === 'en' ? en : uz);
   const sos = useSos(phoneKey);
   const sosT = (uz: string, ru: string, en: string) => (language === 'ru' || language === 'tj' ? ru : language === 'en' ? en : uz);
   return (
@@ -235,15 +244,46 @@ export function DriverHome() {
                     <Text style={styles.navigatorButtonText}>{language === 'ru' ? 'Навигатор' : language === 'en' ? 'Navigator' : 'Navigatorni ochish'}</Text>
                   </Pressable>
                 )}
+                {booking && (() => {
+                  const kind = canCancel(booking.status, activeTrip?.bookingId === booking.id ? activeTrip.stage : null);
+                  if (kind === 'loaded') {
+                    return <Text style={cancelUi.loaded}>{tr('Yuk mashinada. Bekor qilish uchun yuk egasi bilan bog‘laning', 'Груз в машине. Чтобы отменить, свяжитесь с грузовладельцем', 'Cargo is on the truck. To cancel, contact the shipper')}</Text>;
+                  }
+                  if (!kind) return null;
+                  return (
+                    <Pressable onPress={() => setCancelTarget({ booking, mode: kind })} style={cancelUi.button} accessibilityRole="button">
+                      <Text style={cancelUi.buttonText}>
+                        {kind === 'withdraw' ? tr('So‘rovni qaytarib olish', 'Отозвать запрос', 'Withdraw request') : tr('Reysni bekor qilish', 'Отменить рейс', 'Cancel trip')}
+                      </Text>
+                    </Pressable>
+                  );
+                })()}
                 </View>
               );
             })}
           </>
         )}
       </View>
+      <CancelBookingSheet
+        visible={!!cancelTarget}
+        mode={cancelTarget?.mode ?? 'cancel'}
+        language={language}
+        subtitle={cancelTarget?.booking.route}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={(input) => {
+          if (cancelTarget) void cancelBooking(cancelTarget.booking.id, input);
+          setCancelTarget(null);
+        }}
+      />
     </>
   );
 }
+
+const cancelUi = StyleSheet.create({
+  button: { alignItems: 'center', justifyContent: 'center', marginTop: -4, marginBottom: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#F3C9C9', backgroundColor: colors.white },
+  buttonText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  loaded: { color: colors.ink2, fontSize: 13, lineHeight: 18, marginTop: -4, marginBottom: 14, textAlign: 'center' },
+});
 
 const nudge = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 14, marginBottom: 10 },

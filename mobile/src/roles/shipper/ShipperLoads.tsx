@@ -1,4 +1,6 @@
 import { claimFits, formatTonnes } from '../../domain/loadCapacity';
+import { cancelledLine } from '../../domain/bookingCancel';
+import { cancelLang } from '../../components/CancelBookingSheet';
 import { styles } from '../../shared/styles';
 import { CapacityBar, RouteStops, cityOf } from '../../shared/ui';
 import { formatNumberWithSpaces } from '../../utils/numberFormatting';
@@ -89,8 +91,8 @@ export function ShipperLoads() {
               <View key={request.id} style={styles.bookingOwnerRow}>
                 <View style={styles.bookingOwnerHeading}>
                   <Text style={styles.offerText}>{request.carrierName}{request.tonnes ? ` · ${formatTonnes(request.tonnes)} t` : ''}</Text>
-                  <Text style={styles.offerStatus}>
-                    {request.status === 'delivered' ? 'Yetkazildi' : request.status === 'accepted' ? 'Tasdiqlandi' : request.status === 'rejected' ? 'Rad etildi' : 'Bron so‘rovi'}
+                  <Text style={[styles.offerStatus, request.status === 'cancelled' && styles.rejectedStatus]}>
+                    {request.status === 'cancelled' ? cancelledLine(request, cancelLang(language), 'shipper') : request.status === 'delivered' ? 'Yetkazildi' : request.status === 'accepted' ? 'Tasdiqlandi' : request.status === 'rejected' ? 'Rad etildi' : 'Bron so‘rovi'}
                   </Text>
                 </View>
                 {!!request.assignedDriver && (
@@ -98,7 +100,7 @@ export function ShipperLoads() {
                     {language === 'ru' ? 'Водитель' : language === 'en' ? 'Driver' : 'Haydovchi'}: {request.assignedDriver.name} · {request.assignedDriver.plate}
                   </Text>
                 )}
-                {request.status !== 'rejected' && (
+                {request.status !== 'rejected' && request.status !== 'cancelled' && (
                   <ContactCard
                     compact
                     loadId={item.id}
