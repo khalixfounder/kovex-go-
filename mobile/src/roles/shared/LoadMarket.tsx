@@ -7,7 +7,8 @@ import { styles } from '../../shared/styles';
 import { CapacityBar, ProfileRow, RouteStops } from '../../shared/ui';
 import { formatNumberWithSpaces, formatPriceText, normalizeNumericInput } from '../../utils/numberFormatting';
 import { useHome } from './HomeContext';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text, TextInput } from '../../i18n';
 
 // Load market for drivers and carrier companies: list, map, details, booking and price offers.
 export function LoadMarket() {

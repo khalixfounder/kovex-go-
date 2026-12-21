@@ -3,7 +3,8 @@ import { type Capacity, formatTonnes } from '../domain/loadCapacity';
 import { type Language } from './core';
 import { styles } from './styles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text } from '../i18n';
 
 export function cityOf(label: string) {
   return label.split(',')[0]?.trim() || label;

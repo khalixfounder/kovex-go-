@@ -1,4 +1,5 @@
 import LocationField from './src/components/LocationField';
+import { Text as I18nText, TranslatorProvider } from './src/i18n';
 import { baseLanguage } from './src/i18n/languages';
 import { type LocationPoint } from './src/components/locationTypes';
 import { type KoveXRole, isRoleProfileComplete } from './src/domain/roleProfiles';
@@ -271,6 +272,7 @@ export default function App() {
   const t = copy[baseLanguage(language)];
 
   return (
+    <TranslatorProvider language={language}>
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView
@@ -307,7 +309,7 @@ export default function App() {
 
           {step === 'language' && (
             <View style={styles.card}>
-              <Text style={styles.title}>{t.selectLanguage}</Text>
+              <I18nText style={styles.title}>{t.selectLanguage}</I18nText>
               {languageOptions.map(({ value, label }) => (
                 <Pressable
                   key={value}
@@ -517,5 +519,6 @@ export default function App() {
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>
+    </TranslatorProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, StyleSheet, View } from 'react-native';
+import { Pressable, Text, TextInput } from '../i18n';
 import type { PriceCurrency } from '../shared/core';
 import {
   type ExpenseLike, type PaymentUndoReason, type WalletEntry, type WalletPeriod,
