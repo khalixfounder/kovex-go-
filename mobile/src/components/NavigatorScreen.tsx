@@ -15,6 +15,9 @@ import {
 import type { LocationPoint } from './locationTypes';
 import ContactCard from './ContactCard';
 import { roleLabel } from '../shared/contact';
+import { isLanguage } from '../i18n/languages';
+import { voiceCopyLanguage } from '../i18n/speech';
+import type { Language } from '../shared/core';
 import { earlyPrompt, nowPrompt, resetVoices, speak, stagePrompts, stopSpeaking } from './navVoice';
 import * as ImagePicker from 'expo-image-picker';
 import { type GpsFix, type ProofPhoto, type StageProof, checkArrival, photosMissing } from '../domain/tripProof';
@@ -93,7 +96,8 @@ const TASHKENT: Coord = { latitude: 41.3111, longitude: 69.2797 };
 
 export default function NavigatorScreen({ trip, stage, language, fallbackStart, onStage, onClose, me, onEditContacts, onCancelTrip }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
-  const lang: Lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
+  const reader: Language = isLanguage(language) ? language : 'uz-Latn';
+  const lang: Lang = voiceCopyLanguage(reader);
   const [gps, setGps] = useState<Coord | null>(null);
   const [demoPos, setDemoPos] = useState<Coord | null>(null);
   const [demo, setDemo] = useState(false);
@@ -203,18 +207,18 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
   useEffect(() => { demoMetres.current = 0; }, [route]);
 
   // ---- Voice guidance in the app language ----
-  useEffect(() => { resetVoices(); }, [lang]);
+  useEffect(() => { resetVoices(); }, [reader]);
   useEffect(() => () => stopSpeaking(), []);
   useEffect(() => { if (!voiceOn) stopSpeaking(); }, [voiceOn]);
   useEffect(() => {
     if (!route) return;
     routeSerial.current += 1;
-    if (voiceOn && (stage === 0 || stage === 2)) speak((stage === 0 ? stagePrompts.toPickup : stagePrompts.toDrop)[lang], lang);
+    if (voiceOn && (stage === 0 || stage === 2)) speak((stage === 0 ? stagePrompts.toPickup : stagePrompts.toDrop)[lang], reader);
   // a new route is announced once
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
   useEffect(() => {
-    if (stage === 3 && voiceOn) speak(stagePrompts.delivered[lang], lang);
+    if (stage === 3 && voiceOn) speak(stagePrompts.delivered[lang], reader);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
   const demoStep = route ? Math.max(25, route.distance / 220) : 0;
@@ -228,14 +232,14 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
       if (spoken.current.has(`${key}:now`)) return;
       spoken.current.add(`${key}:now`);
       spoken.current.add(`${key}:early`);
-      speak(step.type === 'arrive' ? stagePrompts.arrived[lang] : nowPrompt(step, lang), lang);
+      speak(step.type === 'arrive' ? stagePrompts.arrived[lang] : nowPrompt(step, lang), reader);
     } else if (!spoken.current.has(`${key}:early`)) {
       spoken.current.add(`${key}:early`);
       // a long straight stretch is not worth a word
       if (step.type !== 'arrive' && (step.modifier ?? 'straight') === 'straight' && step.type !== 'roundabout' && step.type !== 'rotary') return;
-      speak(earlyPrompt(step, progress.toNext, lang), lang);
+      speak(earlyPrompt(step, progress.toNext, lang), reader);
     }
-  }, [voiceOn, route, progress, stage, demo, demoStep, lang]);
+  }, [voiceOn, route, progress, stage, demo, demoStep, lang, reader]);
 
   if (!trip) return null;
 
@@ -325,7 +329,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 <>
                   <Text style={styles.bannerDistance}>{formatDistance(progress?.toNext ?? nextStep?.distance ?? 0, lang)}</Text>
                   <Text style={styles.bannerMain} numberOfLines={1}>{instruction(nextStep, lang)}</Text>
-                  {!!nextStep?.road && <Text style={styles.bannerRoad} numberOfLines={1}>{nextStep.road}</Text>}
+                  {!!nextStep?.road && <Text style={styles.bannerRoad} numberOfLines={1} translate="name">{nextStep.road}</Text>}
                 </>
               )}
             </View>

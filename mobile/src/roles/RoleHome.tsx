@@ -46,7 +46,8 @@ export function RoleHome(props: RoleHomeProps) {
   const { width } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
   const wide = width >= 700;
-  const lang = language === 'ru' ? 'ru' : language === 'en' ? 'en' : 'uz';
+  const copyLanguage = baseLanguage(language);
+  const lang = copyLanguage === 'ru' ? 'ru' : copyLanguage === 'en' ? 'en' : 'uz';
   const tabs = tabsFor(role, language);
   const tabLabel = tabs.find((item) => item.tab === activeTab)?.label ?? '';
   const firstName = (fullName || '').trim().split(/\s+/)[0];
@@ -69,7 +70,7 @@ export function RoleHome(props: RoleHomeProps) {
         title={pageTitle}
         subtitle={roleName}
         canGoBack={canGoBack}
-        backLabel={language === 'ru' ? 'Назад' : language === 'en' ? 'Back' : 'Orqaga'}
+        backLabel={lang === 'ru' ? 'Назад' : lang === 'en' ? 'Back' : 'Orqaga'}
         onBack={goBack}
         onOpenMenu={() => setMenuOpen(true)}
         initial={(fullName || roleName).charAt(0).toUpperCase()}
@@ -95,7 +96,7 @@ export function RoleHome(props: RoleHomeProps) {
       {screen === 'main' && activeTab === 'fleet' && role === 'forwarder' && <LoadMarket />}
       {screen === 'create' && role === 'shipper' && <CreateLoad />}
       {screen === 'main' && activeTab === 'chat' && (
-        <AssistantChat key={`${role ?? 'driver'}-${phone}`} language={baseLanguage(language)} role={role ?? 'driver'} owner={phone} />
+        <AssistantChat key={`${role ?? 'driver'}-${phone}`} language={language} role={role ?? 'driver'} owner={phone} />
       )}
       {screen === 'expenses' && role === 'driver' && <DriverExpenses />}
       {screen === 'main' && activeTab === 'profile' && <ProfileScreen />}

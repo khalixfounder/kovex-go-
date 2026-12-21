@@ -2,14 +2,21 @@
 // is not reachable, so the chat always replies with something useful.
 // Prices and distances here are rough estimates, and every answer says so.
 
-export type AssistantLanguage = 'uz-Latn' | 'uz-Cyrl' | 'ru' | 'tj' | 'en';
+import type { Language } from '../shared/core';
+import { baseLanguage } from '../i18n/languages';
+
+export type AssistantLanguage = Language;
+
 export type AssistantRole = 'driver' | 'shipper' | 'carrier' | 'forwarder';
 type Lang = 'uz' | 'ru' | 'en';
 
 export type LocalAnswer = { text: string; escalate?: boolean; suggestions?: string[] };
 
-const pick = (language: AssistantLanguage): Lang =>
-  language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
+// Offline answers are written in Uzbek, Russian and English; other readers get them through the translator.
+const pick = (language: AssistantLanguage): Lang => {
+  const base = baseLanguage(language);
+  return base === 'ru' || base === 'tj' ? 'ru' : base === 'en' ? 'en' : 'uz';
+};
 
 type City = { names: string[]; label: Record<Lang, string>; lat: number; lon: number };
 

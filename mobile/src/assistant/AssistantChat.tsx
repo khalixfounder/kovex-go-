@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Image, Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Alert, Pressable, Text, TextInput } from '../i18n';
 import VoiceMessage from '../components/VoiceMessage';
+import { baseLanguage } from '../i18n/languages';
+import { speechTag } from '../i18n/speech';
+import type { Language } from '../shared/core';
 import { localAnswer, quickQuestions, type AssistantLanguage, type AssistantRole } from './localKnowledge';
 import { useVoiceRecorder } from './useVoiceRecorder';
 
@@ -19,6 +22,8 @@ type Message = {
   escalate?: boolean;
   suggestions?: string[];
   offline?: boolean;
+  /** Written in this language (the reader's): shown as is, not machine-translated. */
+  lang?: Language;
 };
 
 type Props = {
@@ -61,7 +66,6 @@ const roleWelcome: Record<AssistantRole, { uz: string; ru: string; en: string }>
   },
 };
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
-const speechTags: Record<AssistantLanguage, string> = { 'uz-Latn': 'uz-UZ', 'uz-Cyrl': 'uz-UZ', ru: 'ru-RU', tj: 'tg-TJ', en: 'en-US' };
 
 const copy = {
   uz: {
@@ -96,8 +100,10 @@ const copy = {
   },
 };
 
-const textFor = (language: AssistantLanguage) =>
-  language === 'ru' || language === 'tj' ? copy.ru : language === 'en' ? copy.en : copy.uz;
+const textFor = (language: AssistantLanguage) => {
+  const base = baseLanguage(language);
+  return base === 'ru' || base === 'tj' ? copy.ru : base === 'en' ? copy.en : copy.uz;
+};
 
 const now = () => new Date().toISOString();
 const clock = (iso: string) => {
@@ -143,7 +149,8 @@ function TypingDots() {
 }
 
 export default function AssistantChat({ language, role, owner }: Props) {
-  const lang = language === 'ru' || language === 'tj' ? 'ru' : language === 'en' ? 'en' : 'uz';
+  const base = baseLanguage(language);
+  const lang = base === 'ru' || base === 'tj' ? 'ru' : base === 'en' ? 'en' : 'uz';
   const t = { ...textFor(language), title: roleTitles[role][lang], welcome: roleWelcome[role][lang] };
   const storageKey = historyKey(role, owner);
   const loadedKeyRef = useRef<string | null>(null);
@@ -235,7 +242,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
           if (result.data.supportPhone) setSupportPhone(result.data.supportPhone);
           if (result.ok && result.data.answer) {
             setAiOnline(true);
-            push({ role: 'assistant', text: result.data.answer, escalate: result.data.escalate });
+            push({ role: 'assistant', text: result.data.answer, escalate: result.data.escalate, lang: language });
             return;
           }
           if (result.status === 503) setAiOnline(false);
@@ -261,7 +268,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
     const text = value.trim() || (attached ? t.imageQuestion : '');
     if (!text || busy) return;
     const history = messages;
-    push({ role: 'user', text, imageUri: attached?.uri });
+    push({ role: 'user', text, imageUri: attached?.uri, lang: language });
     setDraft('');
     setImage(null);
     void reply(text, history, attached);
@@ -285,7 +292,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
 
   const startVoice = async (): Promise<boolean> => {
     try {
-      await voice.start(speechTags[language]);
+      await voice.start(speechTag(language));
       return true;
     } catch (error) {
       const code = (error as { code?: string }).code;
@@ -315,14 +322,14 @@ export default function AssistantChat({ language, role, owner }: Props) {
         console.error('Could not keep voice note:', error);
       }
     }
-    const messageId = push({ role: 'user', text: '', audioUri, audioDurationSeconds: recording.durationSeconds });
+    const messageId = push({ role: 'user', text: '', audioUri, audioDurationSeconds: recording.durationSeconds, lang: language });
     let transcript = recording.transcript;
     if (!transcript && aiOnline) {
       try {
         const result = await postJson<{ text?: string }>('/api/assistant/transcribe', {
           audioBase64: await recording.readBase64(),
           mimeType: recording.mimeType,
-          language: speechTags[language],
+          language: speechTag(language),
         }, 30_000);
         transcript = result.ok ? (result.data.text ?? '').trim() : '';
       } catch (error) {
@@ -420,7 +427,7 @@ export default function AssistantChat({ language, role, owner }: Props) {
               )}
               {!message.audioUri && !message.text && mine && <Text style={styles.userText}>🎤 {t.voiceNote}</Text>}
               {!!message.text && (
-                <Text style={[mine ? styles.userText : styles.botText, !!message.audioUri && styles.transcript]}>
+                <Text style={[mine ? styles.userText : styles.botText, !!message.audioUri && styles.transcript]} lang={message.lang}>
                   {message.audioUri ? `“${message.text}”` : message.text}
                 </Text>
               )}

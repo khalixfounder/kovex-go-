@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import OpenAI, { toFile } from 'openai';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assistants, generalAssistant } from './assistants/index.mjs';
+import { systemPromptFor, transcribeLanguages } from './assistants/common.mjs';
 import { googleProvider, openaiProvider } from './translate/providers.mjs';
 import { createTranslateService } from './translate/service.mjs';
 
@@ -153,11 +154,13 @@ export function createAppServer(deps = {}) {
       }
       const audio = Buffer.from(body.audioBase64, 'base64');
       if (audio.length < 512) return send(response, 400, { error: 'Audio is too short' });
-      const language = typeof body.language === 'string' ? body.language.slice(0, 2) : undefined;
+      const language = typeof body.language === 'string'
+        ? transcribeLanguages[body.language] ?? transcribeLanguages[body.language.slice(0, 2)]
+        : undefined;
       const transcription = await client.audio.transcriptions.create({
         file: await toFile(audio, `voice.${extension}`, { type: mimeType }),
         model: transcribeModel,
-        ...(language && ['uz', 'ru', 'en', 'tg'].includes(language) ? { language } : {}),
+        ...(language ? { language } : {}),
       });
       return send(response, 200, { text: transcription.text ?? '' });
     }
@@ -185,7 +188,7 @@ export function createAppServer(deps = {}) {
       temperature: 0.2,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: assistant.prompt },
+        { role: 'system', content: systemPromptFor(assistant, body.language) },
         ...history,
         { role: 'user', content },
       ],

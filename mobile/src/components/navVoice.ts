@@ -1,44 +1,56 @@
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
+import { translateNow } from '../i18n';
+import { needsSpokenTranslation, speechTag, voiceCopyLanguage, type VoiceLang } from '../i18n/speech';
+import type { Language } from '../shared/core';
 import { instruction, type NavStep } from './navigation';
 
-// Spoken turn-by-turn prompts in the app language.
+// Spoken turn-by-turn prompts in the app language. The copy below is Uzbek, Russian and English;
+// other languages hear it through the translator, with their own speech voice.
 
-export type VoiceLang = 'uz' | 'ru' | 'en';
-
-const speechLanguage: Record<VoiceLang, string> = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+export type { VoiceLang } from '../i18n/speech';
 
 // Few devices ship an Uzbek voice. A Turkish voice reads Latin Uzbek far better
 // than the default English one, so it is the fallback.
-let voiceFor: Partial<Record<VoiceLang, { language: string; voice?: string }>> = {};
+let voiceFor: Record<string, { language: string; voice?: string }> = {};
 let voicesLoaded = false;
 
-async function pickVoice(lang: VoiceLang) {
-  if (voiceFor[lang]) return voiceFor[lang]!;
+async function pickVoice(tag: string) {
+  if (voiceFor[tag]) return voiceFor[tag];
   let voices: Speech.Voice[] = [];
   try {
-    voices = await Speech.getAvailableVoicesAsync();
+    // Some browsers never report voices; do not wait on them forever.
+    voices = await Promise.race([
+      Speech.getAvailableVoicesAsync(),
+      new Promise<Speech.Voice[]>((resolve) => setTimeout(() => resolve([]), 1500)),
+    ]);
   } catch {
     voices = [];
   }
   // Web browsers load voices lazily; an empty list means "ask again later".
-  if (!voices.length && !voicesLoaded) return { language: speechLanguage[lang] };
+  if (!voices.length && !voicesLoaded) return { language: tag };
   voicesLoaded = true;
-  const find = (prefix: string) => voices.find((v) => v.language?.toLowerCase().startsWith(prefix));
-  const exact = find(lang);
-  const chosen = exact ?? (lang === 'uz' ? find('tr') : undefined);
-  voiceFor[lang] = chosen
-    ? { language: chosen.language, voice: chosen.identifier }
-    : { language: speechLanguage[lang] };
-  return voiceFor[lang]!;
+  const prefix = tag.slice(0, 2).toLowerCase();
+  const find = (p: string) => voices.find((v) => v.language?.toLowerCase().startsWith(p));
+  const chosen = find(prefix) ?? (prefix === 'uz' ? find('tr') : undefined);
+  voiceFor[tag] = chosen ? { language: chosen.language, voice: chosen.identifier } : { language: tag };
+  return voiceFor[tag];
 }
 
-export async function speak(text: string, lang: VoiceLang) {
+/** Says `text` (written in the reader's voice copy) in the reader's language. */
+export async function speak(text: string, reader: Language) {
   if (!text) return;
-  const { language, voice } = await pickVoice(lang);
+  let spoken = text;
+  let tag = speechTag(reader);
+  if (needsSpokenTranslation(reader)) {
+    spoken = await translateNow(text);
+    // No translation (offline, no key): read the copy with its own voice, not a foreign one.
+    if (spoken === text) tag = speechTag(({ uz: 'uz-Latn', ru: 'ru', en: 'en' } as const)[voiceCopyLanguage(reader)]);
+  }
+  const { language, voice } = await pickVoice(tag);
   try {
     Speech.stop();
-    Speech.speak(text.replace(/[‘’ʻʼ]/g, "'"), { language, voice, rate: Platform.OS === 'web' ? 1 : 0.95 });
+    Speech.speak(spoken.replace(/[‘’ʻʼ]/g, "'"), { language, voice, rate: Platform.OS === 'web' ? 1 : 0.95 });
   } catch {
     // speech is a nice-to-have; never break the navigator
   }
