@@ -134,6 +134,8 @@ export type BookingRequest = {
   cancelledAt?: string;
   cancelReason?: CancelReason;
   cancelNote?: string;
+  /** Set when the trip passes loading (stage 2): from then on the driver cannot cancel. */
+  loadedAt?: string;
   /** Tonnes the driver takes; missing means the whole load. */
   tonnes?: number;
   createdAt: string;

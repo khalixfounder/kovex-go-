@@ -245,7 +245,7 @@ export function DriverHome() {
                   </Pressable>
                 )}
                 {booking && (() => {
-                  const kind = canCancel(booking.status, activeTrip?.bookingId === booking.id ? activeTrip.stage : null);
+                  const kind = canCancel(booking.status, activeTrip?.bookingId === booking.id ? activeTrip.stage : null, booking.loadedAt);
                   if (kind === 'loaded') {
                     return <Text style={cancelUi.loaded}>{tr('Yuk mashinada. Bekor qilish uchun yuk egasi bilan bog‘laning', 'Груз в машине. Чтобы отменить, свяжитесь с грузовладельцем', 'Cargo is on the truck. To cancel, contact the shipper')}</Text>;
                   }

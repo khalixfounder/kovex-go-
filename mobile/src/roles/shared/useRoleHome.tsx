@@ -7,7 +7,7 @@ import { type LocationPoint } from '../../components/locationTypes';
 import { type Capacity, claimFits, claimTonnes, computeCapacity, formatTonnes, parseTonnes } from '../../domain/loadCapacity';
 import { type KoveXRole } from '../../domain/roleProfiles';
 import type { RoleTab } from './tabs';
-import { type CancelReason, applyCancel, canCancel, isLiveBooking } from '../../domain/bookingCancel';
+import { type CancelReason, applyCancel, canCancel, isLiveBooking, isStaleTrip } from '../../domain/bookingCancel';
 import { type BidOffer, type BookingRequest, type CargoDimensions, EMPTY_DIMENSIONS, type EditableProfile, type Language, type LoadDraft, type MarketplaceLoad, type PostedLoad, type PriceCurrency, deduplicateBookingRequests, isBidOffer, isBookingRequest, isCargoDimensions, isCompanyDriver, isLoadDraft, isStoredPostedLoad, isValidPickupDate, normalizeBidOffer, normalizePostedLoad } from '../../shared/core';
 import { type ChecklistItem, cityOf } from '../../shared/ui';
 import { formatNumberWithSpaces, normalizeNumericInput } from '../../utils/numberFormatting';
@@ -1150,7 +1150,23 @@ export function useRoleHome(props: RoleHomeProps) {
       return next;
     });
   };
+  // Stamped once the cargo is on the truck, so no other screen can offer "cancel" afterwards.
+  const markBookingLoaded = (bookingId: string) => {
+    const now = new Date().toISOString();
+    setBookingRequests((current) => {
+      if (!current.some((request) => request.id === bookingId && request.status === 'accepted' && !request.loadedAt)) return current;
+      const next = current.map((request) =>
+        request.id === bookingId && request.status === 'accepted' && !request.loadedAt
+          ? { ...request, loadedAt: now, updatedAt: now }
+          : request,
+      );
+      AsyncStorage.setItem('kovex.bookingRequests', JSON.stringify(next))
+        .catch((error: unknown) => console.error('Could not save loaded trip:', error));
+      return next;
+    });
+  };
   const saveActiveTrip = (next: { bookingId: string; stage: number } | null) => {
+    if (next && next.stage === 2) markBookingLoaded(next.bookingId);
     if (next && next.stage >= 3) {
       const finished = bookingRequests.find((request) => request.id === next.bookingId);
       if (finished) recordTripEarning(finished);
@@ -1161,6 +1177,13 @@ export function useRoleHome(props: RoleHomeProps) {
       .catch((error: unknown) => console.error('Could not save active trip:', error));
   };
   const activeTripBooking = activeTrip ? bookingRequests.find((request) => request.id === activeTrip.bookingId) : undefined;
+  // A trip left pointing at a cancelled booking (app killed between the two writes) would block new loads.
+  useEffect(() => {
+    if (!isStaleTrip(activeTrip, bookingRequests)) return;
+    setNavigatorOpen(false);
+    setActiveTrip(null);
+    AsyncStorage.removeItem(activeTripKey).catch((error: unknown) => console.error('Could not clear stale trip:', error));
+  }, [activeTrip, bookingRequests, activeTripKey]);
   const incomingOrder = role === 'driver' && online && orderReady && !sosBusy && !sosPaused && screen === 'main' && !navigatorOpen && !activeTrip
     ? marketplaceLoads.find((load) => !skippedOrders.includes(load.id) && !getDriverBooking(load.id) && !getDriverActiveOffer(load.id))
     : undefined;
@@ -1222,7 +1245,7 @@ export function useRoleHome(props: RoleHomeProps) {
     const booking = bookingRequests.find((request) => request.id === bookingId);
     if (!booking || !isMine(booking)) return;
     const tripStage = activeTrip?.bookingId === bookingId ? activeTrip.stage : null;
-    const kind = canCancel(booking.status, tripStage);
+    const kind = canCancel(booking.status, tripStage, booking.loadedAt);
     if (kind === 'loaded') {
       Alert.alert('Yuk mashinada', 'Yuk mashinada. Bekor qilish uchun yuk egasi bilan bog‘laning.');
       return;

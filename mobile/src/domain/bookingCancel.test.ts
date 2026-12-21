@@ -10,6 +10,7 @@ import {
   cancelReasonLabel,
   cancelledLine,
   isLiveBooking,
+  isStaleTrip,
 } from './bookingCancel';
 
 const booking = (patch: Partial<BookingRequest> = {}): BookingRequest => ({
@@ -85,15 +86,36 @@ test('can request again after cancel', () => {
   assert.equal(kept[0].id, 'b2');
 });
 
+// Local "dd.mm HH:MM" of an ISO time, the way the shipper sees it.
+const when = (iso: string) => {
+  const d = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(d.getDate())}.${two(d.getMonth() + 1)} ${two(d.getHours())}:${two(d.getMinutes())}`;
+};
+
 test('cancelledLine for driver and shipper', () => {
   const at = '2026-12-21T09:00:00.000Z';
   const cancelled = applyCancel(booking(), { reason: 'breakdown', at });
   assert.equal(cancelledLine(cancelled, 'uz', 'driver'), 'Bekor qilindi · Mashina buzildi');
-  assert.equal(cancelledLine(cancelled, 'uz', 'shipper'), 'Haydovchi bekor qildi: Mashina buzildi');
+  assert.equal(cancelledLine(cancelled, 'uz', 'shipper'), `Haydovchi bekor qildi: Mashina buzildi · ${when(at)}`);
   const other = applyCancel(booking(), { reason: 'other', note: 'Yo‘l yopiq', at });
-  assert.equal(cancelledLine(other, 'uz', 'shipper'), 'Haydovchi bekor qildi: Boshqa — Yo‘l yopiq');
+  assert.equal(cancelledLine(other, 'uz', 'shipper'), `Haydovchi bekor qildi: Boshqa — Yo‘l yopiq · ${when(at)}`);
   const withdrawn = applyCancel(booking({ status: 'requested' }), { at });
   assert.equal(cancelledLine(withdrawn, 'uz', 'driver'), 'So‘rov qaytarib olindi');
-  assert.equal(cancelledLine(withdrawn, 'uz', 'shipper'), 'Haydovchi so‘rovni qaytarib oldi');
-  assert.equal(cancelledLine(cancelled, 'ru', 'shipper'), 'Водитель отменил: Машина сломалась');
+  assert.equal(cancelledLine(withdrawn, 'uz', 'shipper'), `Haydovchi so‘rovni qaytarib oldi · ${when(at)}`);
+  assert.equal(cancelledLine(cancelled, 'ru', 'shipper'), `Водитель отменил: Машина сломалась · ${when(at)}`);
+});
+
+test('a booking that reached loading is never cancellable, whatever the active trip says', () => {
+  assert.equal(canCancel('accepted', null, '2026-12-21T09:00:00.000Z'), 'loaded');
+  assert.equal(canCancel('accepted', 0, '2026-12-21T09:00:00.000Z'), 'loaded');
+  assert.equal(canCancel('accepted', 0, undefined), 'cancel');
+});
+
+test('an active trip pointing at a cancelled booking is stale', () => {
+  const live = booking({ id: 'A' });
+  const gone = applyCancel(booking({ id: 'B' }), { reason: 'personal', at: '2026-12-21T09:00:00.000Z' });
+  assert.equal(isStaleTrip({ bookingId: 'A', stage: 1 }, [live, gone]), false);
+  assert.equal(isStaleTrip({ bookingId: 'B', stage: 1 }, [live, gone]), true);
+  assert.equal(isStaleTrip(null, [live]), false);
 });
