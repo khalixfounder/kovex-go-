@@ -1,4 +1,5 @@
 // The data layer every role screen reads from: loads, bookings, offers,
+import { type BaseLanguage, baseLanguage } from '../../i18n/languages';
 // profile, navigation state and the actions that change them.
 import { type CompanyDriver } from '../../components/CarrierFleetManager';
 import { type ForwarderLoad } from '../../components/ForwarderWorkspace';
@@ -617,14 +618,14 @@ export function useRoleHome(props: RoleHomeProps) {
       : role === 'shipper'
         ? myPostedLoads.length
         : driverTripLoadIds.length;
-  const activityLabels: Record<Language, Record<KoveXRole, string>> = {
+  const activityLabels: Record<BaseLanguage, Record<KoveXRole, string>> = {
     'uz-Latn': { carrier: 'Kompaniya haydovchilari', forwarder: 'Saralangan broker yuklari', shipper: 'Joylangan yuklar', driver: 'Safarlar va narx takliflari' },
     'uz-Cyrl': { carrier: 'Компания ҳайдовчилари', forwarder: 'Сараланган брокер юклари', shipper: 'Жойланган юклар', driver: 'Сафарлар ва нарх таклифлари' },
     ru: { carrier: 'Водители компании', forwarder: 'Отобранные грузы брокера', shipper: 'Размещённые грузы', driver: 'Рейсы и ценовые предложения' },
     tj: { carrier: 'Ронандагони ширкат', forwarder: 'Борҳои интихобшудаи брокер', shipper: 'Борҳои ҷойгиршуда', driver: 'Сафарҳо ва пешниҳодҳои нарх' },
     en: { carrier: 'Company drivers', forwarder: 'Shortlisted broker loads', shipper: 'Posted loads', driver: 'Trips and price offers' },
   };
-  const profileActivityLabel = activityLabels[language][role ?? 'driver'];
+  const profileActivityLabel = activityLabels[baseLanguage(language)][role ?? 'driver'];
   const uploadedDocuments = documents.filter((item) => item.files.length > 0);
   const expiredDocuments = uploadedDocuments.filter((item) => expiryState(item) === 'expired');
   const profileItems: ChecklistItem[] = [

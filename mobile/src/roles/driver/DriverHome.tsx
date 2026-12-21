@@ -1,4 +1,5 @@
 import GoHome from '../../components/GoHome';
+import { baseLanguage } from '../../i18n/languages';
 import LocationMap from '../../components/LocationMap';
 import RouteEstimate from '../../components/RouteEstimate';
 import { formatTonnes } from '../../domain/loadCapacity';
@@ -219,7 +220,7 @@ export function DriverHome() {
                         <LocationMap origin={tripOrigin ?? null} destination={tripDestination} />
                       </View>
                     )}
-                    <RouteEstimate origin={tripOrigin ?? null} destination={tripDestination ?? null} language={language} />
+                    <RouteEstimate origin={tripOrigin ?? null} destination={tripDestination ?? null} language={baseLanguage(language)} />
                     {!!relatedLoad?.details && <Text style={styles.loadDetails}>{relatedLoad.details}</Text>}
                   </View>
                 )}

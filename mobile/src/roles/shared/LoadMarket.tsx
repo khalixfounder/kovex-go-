@@ -1,4 +1,5 @@
 import LocationMap from '../../components/LocationMap';
+import { baseLanguage } from '../../i18n/languages';
 import MarketplaceMap from '../../components/MarketplaceMap';
 import RouteEstimate from '../../components/RouteEstimate';
 import { formatTonnes, parseTonnes } from '../../domain/loadCapacity';
@@ -95,7 +96,7 @@ export function LoadMarket() {
             <RouteEstimate
               origin={selectedLoad.originPoint ?? null}
               destination={selectedLoad.destinationPoint ?? null}
-              language={language}
+              language={baseLanguage(language)}
             />
             <Text style={styles.loadPrice}>{formatPriceText(selectedLoad.price)}</Text>
             <Text style={styles.profileHint}>Ushbu e’lon platformadagi namunaviy/demo ma’lumot bo‘lishi mumkin.</Text>

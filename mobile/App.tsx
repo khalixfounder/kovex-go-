@@ -1,8 +1,10 @@
 import LocationField from './src/components/LocationField';
+import { baseLanguage } from './src/i18n/languages';
 import { type LocationPoint } from './src/components/locationTypes';
 import { type KoveXRole, isRoleProfileComplete } from './src/domain/roleProfiles';
 import { RoleHome } from './src/roles/RoleHome';
 import type { RoleTab } from './src/roles/shared/tabs';
+import { deviceLanguage, isLanguage } from './src/i18n/languages';
 import { type AuthStep, type CountryCode, type EditableProfile, type Language, type StoredSession, copy, countries, getProfilePhotoKey, isStoredSession, languageOptions } from './src/shared/core';
 import { styles } from './src/shared/styles';
 import { PrimaryButton } from './src/shared/ui';
@@ -39,8 +41,12 @@ export default function App() {
     const restoreSession = async () => {
       try {
         const savedLanguage = await AsyncStorage.getItem('kovex.language');
-        if (savedLanguage === 'uz-Latn' || savedLanguage === 'uz-Cyrl' || savedLanguage === 'ru' || savedLanguage === 'tj' || savedLanguage === 'en') {
+        if (isLanguage(savedLanguage)) {
           setLanguage(savedLanguage);
+        } else {
+          // First launch: follow the phone's language when KoveX supports it.
+          const fromDevice = deviceLanguage();
+          if (fromDevice) setLanguage(fromDevice);
         }
         const savedSession = Platform.OS === 'web'
           ? await AsyncStorage.getItem('kovex.session')
@@ -262,7 +268,7 @@ export default function App() {
     return <SafeAreaView style={styles.container} />;
   }
 
-  const t = copy[language];
+  const t = copy[baseLanguage(language)];
 
   return (
     <SafeAreaView style={styles.container}>

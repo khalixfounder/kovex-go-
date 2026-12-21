@@ -1,4 +1,5 @@
 // Frame shared by every role: header, back bar, the role's own screens,
+import { baseLanguage } from '../i18n/languages';
 // chat, profile and the bottom tabs. Each role's screens live in src/roles/<role>/.
 import AssistantChat from '../assistant/AssistantChat';
 import { styles } from '../shared/styles';
@@ -94,7 +95,7 @@ export function RoleHome(props: RoleHomeProps) {
       {screen === 'main' && activeTab === 'fleet' && role === 'forwarder' && <LoadMarket />}
       {screen === 'create' && role === 'shipper' && <CreateLoad />}
       {screen === 'main' && activeTab === 'chat' && (
-        <AssistantChat key={`${role ?? 'driver'}-${phone}`} language={language} role={role ?? 'driver'} owner={phone} />
+        <AssistantChat key={`${role ?? 'driver'}-${phone}`} language={baseLanguage(language)} role={role ?? 'driver'} owner={phone} />
       )}
       {screen === 'expenses' && role === 'driver' && <DriverExpenses />}
       {screen === 'main' && activeTab === 'profile' && <ProfileScreen />}

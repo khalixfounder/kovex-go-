@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { baseLanguage } from '../../i18n/languages';
 import DateField from '../../components/DateField';
 import LocationField from '../../components/LocationField';
 import RouteEstimate from '../../components/RouteEstimate';
@@ -107,7 +108,7 @@ export function CreateLoad() {
             <RouteEstimate
               origin={originPoint}
               destination={destinationPoint}
-              language={language}
+              language={baseLanguage(language)}
             />
             <Text style={styles.fieldLabel}>
               {language === 'ru' ? 'Дата загрузки' : language === 'en' ? 'Pickup date' : 'Yuklash sanasi'}

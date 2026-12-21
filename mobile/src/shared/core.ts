@@ -4,9 +4,10 @@ import { type LocationPoint } from '../components/locationTypes';
 import { type KoveXRole, isKoveXRole } from '../domain/roleProfiles';
 import { isVehicleBodyType } from '../domain/vehicleCatalog';
 import { type CancelReason, isCancelReason } from '../domain/bookingCancel';
+import { isLanguage } from '../i18n/languages';
 
 
-export type Language = 'uz-Latn' | 'uz-Cyrl' | 'ru' | 'tj' | 'en';
+export type Language = 'uz-Latn' | 'uz-Cyrl' | 'ru' | 'tj' | 'en' | 'kk' | 'ky' | 'tk' | 'tr' | 'az';
 export type AuthStep = 'language' | 'phone' | 'otp' | 'role' | 'profile' | 'home';
 export type PriceCurrency = 'UZS' | 'USD' | 'RUB' | 'TJS' | 'KZT';
 
@@ -16,6 +17,11 @@ export const languageOptions: { value: Language; label: string }[] = [
   { value: 'ru', label: 'Русский' },
   { value: 'tj', label: 'Тоҷикӣ' },
   { value: 'en', label: 'English' },
+  { value: 'kk', label: 'Қазақша' },
+  { value: 'ky', label: 'Кыргызча' },
+  { value: 'tk', label: 'Türkmençe' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'az', label: 'Azərbaycan' },
 ];
 
 export type CountryCode = {
@@ -188,8 +194,7 @@ export function isStoredSession(value: unknown): value is StoredSession {
   return ['role', 'fullName', 'city', 'companyName', 'companyTin', 'phone', 'countryCode']
     .every((key) => typeof session[key] === 'string') &&
     isKoveXRole(session.role) &&
-    (session.language === 'uz-Latn' || session.language === 'uz-Cyrl' ||
-      session.language === 'ru' || session.language === 'tj' || session.language === 'en') &&
+    isLanguage(session.language) &&
     (session.homeLocation === undefined || isLocationPoint(session.homeLocation));
 }
 

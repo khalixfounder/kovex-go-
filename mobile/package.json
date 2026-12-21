@@ -35,7 +35,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "tsx --test src/domain/*.test.ts"
+    "test": "tsx --test src/domain/*.test.ts src/i18n/*.test.ts"
   },
   "private": true
 }
