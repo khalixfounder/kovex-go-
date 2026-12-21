@@ -2,7 +2,7 @@ import { claimFits, formatTonnes } from '../../domain/loadCapacity';
 import { cancelledLine } from '../../domain/bookingCancel';
 import { cancelLang } from '../../components/CancelBookingSheet';
 import { styles } from '../../shared/styles';
-import { CapacityBar, RouteStops, cityOf } from '../../shared/ui';
+import { CapacityBar, cityOf, RouteStops, RouteTitle } from '../../shared/ui';
 import { formatNumberWithSpaces } from '../../utils/numberFormatting';
 import ContactCard from '../../components/ContactCard';
 import { roleLabel } from '../../shared/contact';
@@ -35,8 +35,8 @@ export function ShipperLoads() {
         </Pressable>
         {myPostedLoads.map((item) => (
           <View key={item.id} style={styles.loadCard}>
-            <Text style={styles.loadRoute}>{cityOf(item.origin)} → {cityOf(item.destination)}</Text>
-            <RouteStops from={item.originPoint?.label ?? item.origin} to={item.destinationPoint?.label ?? item.destination} />
+            <Text style={styles.loadRoute}><RouteTitle from={cityOf(item.origin)} to={cityOf(item.destination)} fromPoint={item.originPoint} toPoint={item.destinationPoint} /></Text>
+            <RouteStops from={item.originPoint?.label ?? item.origin} to={item.destinationPoint?.label ?? item.destination} fromPoint={item.originPoint} toPoint={item.destinationPoint} />
             <Text style={styles.loadDetails}>{item.cargo} · {item.weight} t · {item.trailerType} · {item.freightMode}</Text>
             <Text style={styles.loadDetails}>
               {item.pickupDate} · {item.price ? `${formatNumberWithSpaces(item.price)} ${item.currency}` : 'Takliflar kutiladi'}
@@ -91,7 +91,7 @@ export function ShipperLoads() {
             {bookingRequests.filter((request) => request.loadId === item.id).map((request) => (
               <View key={request.id} style={styles.bookingOwnerRow}>
                 <View style={styles.bookingOwnerHeading}>
-                  <Text style={styles.offerText}>{request.carrierName}{request.tonnes ? ` · ${formatTonnes(request.tonnes)} t` : ''}</Text>
+                  <Text style={styles.offerText} translate="name">{request.carrierName}{request.tonnes ? ` · ${formatTonnes(request.tonnes)} t` : ''}</Text>
                   <Text style={[styles.offerStatus, request.status === 'cancelled' && styles.rejectedStatus]}>
                     {request.status === 'cancelled' ? cancelledLine(request, cancelLang(language), 'shipper') : request.status === 'delivered' ? 'Yetkazildi' : request.status === 'accepted' ? 'Tasdiqlandi' : request.status === 'rejected' ? 'Rad etildi' : 'Bron so‘rovi'}
                   </Text>

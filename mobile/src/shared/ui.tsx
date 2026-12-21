@@ -1,4 +1,6 @@
 // Small UI pieces shared by the role screens.
+import type { LocationPoint } from '../components/locationTypes';
+import { useLocalAddress } from '../i18n/localAddress';
 import { type Capacity, formatTonnes } from '../domain/loadCapacity';
 import { type Language } from './core';
 import { styles } from './styles';
@@ -10,23 +12,47 @@ export function cityOf(label: string) {
   return label.split(',')[0]?.trim() || label;
 }
 
+/**
+ * An address (or with `city`, just its city) in the reader's language: from the map service
+ * when there are coordinates, otherwise the saved label in the reader's script. Never
+ * word-translated. Renders bare text, so it sits inside any Text and takes its style.
+ */
+export function Place({ point, label, city }: { point?: LocationPoint; label?: string; city?: boolean }) {
+  const text = useLocalAddress(point, label);
+  return <>{text ? (city ? cityOf(text) : text) : ''}</>;
+}
+
+/** "Toshkent → Samarqand" with both cities kept out of machine translation. */
+export function RouteTitle({ from, to, fromPoint, toPoint, route }: {
+  from?: string; to?: string; fromPoint?: LocationPoint; toPoint?: LocationPoint; route?: string;
+}) {
+  const [a, b] = route ? route.split(' → ') : [];
+  return (
+    <>
+      <Place point={fromPoint} label={from ?? a} city />
+      {' → '}
+      <Place point={toPoint} label={to ?? b} city />
+    </>
+  );
+}
+
 // Yandex-style "from / to" block: a dot per stop and the full address
 // (city, district, neighbourhood), so a card says exactly where the load is.
-export function RouteStops({ from, to }: { from?: string; to?: string }) {
+export function RouteStops({ from, to, fromPoint, toPoint }: { from?: string; to?: string; fromPoint?: LocationPoint; toPoint?: LocationPoint }) {
   if (!from && !to) return null;
   return (
     <View style={styles.routeStops}>
       {!!from && (
         <View style={styles.routeStopRow}>
           <View style={[styles.routeStopDot, styles.routeStopFrom]} />
-          <Text style={styles.routeStopText} numberOfLines={2}>{from}</Text>
+          <Text style={styles.routeStopText} numberOfLines={2}><Place point={fromPoint} label={from} /></Text>
         </View>
       )}
       {!!from && !!to && <View style={styles.routeStopLine} />}
       {!!to && (
         <View style={styles.routeStopRow}>
           <View style={[styles.routeStopDot, styles.routeStopTo]} />
-          <Text style={styles.routeStopText} numberOfLines={2}>{to}</Text>
+          <Text style={styles.routeStopText} numberOfLines={2}><Place point={toPoint} label={to} /></Text>
         </View>
       )}
     </View>
@@ -106,11 +132,12 @@ export function ProfileChecklist({ items, language, onFix }: { items: ChecklistI
   );
 }
 
-export function ProfileRow({ label, value }: { label: string; value: string }) {
+/** `address` (with or without coordinates) shows the value via Place: never machine-translated. */
+export function ProfileRow({ label, value, address, point }: { label: string; value: string; address?: boolean; point?: LocationPoint }) {
   return (
     <View style={styles.profileRow}>
       <Text style={styles.profileLabel}>{label}</Text>
-      <Text style={styles.profileValue}>{value || '—'}</Text>
+      <Text style={styles.profileValue}>{value ? (address || point ? <Place point={point} label={value} /> : value) : '—'}</Text>
     </View>
   );
 }

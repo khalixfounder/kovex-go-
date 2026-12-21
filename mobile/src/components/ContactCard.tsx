@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Pressable, Text } from '../i18n';
+import { Pressable, Text, useNameText, useTranslated } from '../i18n';
 import { callPhone, dealThreadId, formatPhone, openWhatsApp, unreadFor } from '../shared/contact';
 import DealChat from './DealChat';
 
@@ -35,6 +35,10 @@ export default function ContactCard({ loadId, me, peer, subtitle, language, comp
     call: { uz: 'Qo‘ng‘iroq', ru: 'Позвонить', en: 'Call' }[lang],
     chat: { uz: 'Chat', ru: 'Чат', en: 'Chat' }[lang],
   };
+  // Spoken labels: the verb is translated, the name only changes script, never sent to the translator.
+  const shownName = useNameText(peer.name);
+  const callLabel = `${useTranslated(label.call) ?? label.call} ${shownName}`;
+  const chatLabel = `${useTranslated(label.chat) ?? label.chat} ${shownName}`;
   const initial = (peer.name || '?').trim().charAt(0).toUpperCase();
 
   return (
@@ -44,7 +48,7 @@ export default function ContactCard({ loadId, me, peer, subtitle, language, comp
           <View style={styles.avatar}><Text style={styles.avatarText}>{initial}</Text></View>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.name} numberOfLines={1}>{peer.name}</Text>
+          <Text style={styles.name} numberOfLines={1} translate="name">{peer.name}</Text>
           <Text style={styles.phone} numberOfLines={1} selectable>
             {[peer.roleLabel, formatPhone(peer.phone)].filter(Boolean).join(' · ')}
           </Text>
@@ -52,18 +56,18 @@ export default function ContactCard({ loadId, me, peer, subtitle, language, comp
       </View>
       <View style={styles.actions}>
         {!!peer.phone && (
-          <Pressable onPress={() => callPhone(peer.phone)} style={[styles.action, styles.call]} accessibilityRole="button" accessibilityLabel={`${label.call} ${peer.name}`}>
+          <Pressable onPress={() => callPhone(peer.phone)} style={[styles.action, styles.call]} accessibilityRole="button" accessibilityLabel={callLabel} translate="none">
             <MaterialCommunityIcons name="phone" size={17} color="#FFFFFF" />
             {!compact && <Text style={styles.actionText}>{label.call}</Text>}
           </Pressable>
         )}
         {!!peer.phone && (
-          <Pressable onPress={() => openWhatsApp(peer.phone, subtitle)} style={[styles.action, styles.wa]} accessibilityRole="button" accessibilityLabel={`WhatsApp ${peer.name}`}>
+          <Pressable onPress={() => openWhatsApp(peer.phone, subtitle)} style={[styles.action, styles.wa]} accessibilityRole="button" accessibilityLabel={`WhatsApp ${shownName}`} translate="none">
             <MaterialCommunityIcons name="whatsapp" size={18} color="#FFFFFF" />
             {!compact && <Text style={styles.actionText}>WhatsApp</Text>}
           </Pressable>
         )}
-        <Pressable onPress={() => setChatOpen(true)} style={[styles.action, styles.chat]} accessibilityRole="button" accessibilityLabel={`${label.chat} ${peer.name}`}>
+        <Pressable onPress={() => setChatOpen(true)} style={[styles.action, styles.chat]} accessibilityRole="button" accessibilityLabel={chatLabel} translate="none">
           <MaterialCommunityIcons name="chat-processing" size={17} color="#FFFFFF" />
           {!compact && <Text style={styles.actionText}>{label.chat}</Text>}
           {unread > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{unread}</Text></View>}

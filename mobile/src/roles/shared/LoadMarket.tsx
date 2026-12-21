@@ -4,7 +4,7 @@ import MarketplaceMap from '../../components/MarketplaceMap';
 import RouteEstimate from '../../components/RouteEstimate';
 import { formatTonnes, parseTonnes } from '../../domain/loadCapacity';
 import { styles } from '../../shared/styles';
-import { CapacityBar, ProfileRow, RouteStops } from '../../shared/ui';
+import { CapacityBar, ProfileRow, RouteStops, RouteTitle } from '../../shared/ui';
 import { formatNumberWithSpaces, formatPriceText, normalizeNumericInput } from '../../utils/numberFormatting';
 import { useHome } from './HomeContext';
 import { View } from 'react-native';
@@ -48,9 +48,9 @@ export function LoadMarket() {
       <View>
         {selectedLoad ? (
           <View style={styles.createPanel}>
-            <Text style={styles.loadRoute}>{selectedLoad.from} → {selectedLoad.to}</Text>
-            <ProfileRow label={language === 'ru' ? 'Откуда' : language === 'en' ? 'From' : 'Qayerdan'} value={selectedLoad.originPoint?.label ?? selectedLoad.from} />
-            <ProfileRow label={language === 'ru' ? 'Куда' : language === 'en' ? 'To' : 'Qayerga'} value={selectedLoad.destinationPoint?.label ?? selectedLoad.to} />
+            <Text style={styles.loadRoute}><RouteTitle from={selectedLoad.from} to={selectedLoad.to} fromPoint={selectedLoad.originPoint} toPoint={selectedLoad.destinationPoint} /></Text>
+            <ProfileRow label={language === 'ru' ? 'Откуда' : language === 'en' ? 'From' : 'Qayerdan'} value={selectedLoad.originPoint?.label ?? selectedLoad.from} address point={selectedLoad.originPoint} />
+            <ProfileRow label={language === 'ru' ? 'Куда' : language === 'en' ? 'To' : 'Qayerga'} value={selectedLoad.destinationPoint?.label ?? selectedLoad.to} address point={selectedLoad.destinationPoint} />
             <Text style={styles.loadDetails}>{selectedLoad.cargo}</Text>
             {!!selectedLoad.details && <Text style={styles.loadDetails}>{selectedLoad.details}</Text>}
             <CapacityBar capacity={capacityOf(selectedLoad)} language={language} />
@@ -214,8 +214,8 @@ export function LoadMarket() {
               return (
                 <View key={item.id} style={styles.loadCard}>
                   <Pressable onPress={() => openMarketplaceLoad(item)}>
-                    <Text style={styles.loadRoute}>{item.from} → {item.to}</Text>
-                    <RouteStops from={item.originPoint?.label} to={item.destinationPoint?.label} />
+                    <Text style={styles.loadRoute}><RouteTitle from={item.from} to={item.to} fromPoint={item.originPoint} toPoint={item.destinationPoint} /></Text>
+                    <RouteStops from={item.originPoint?.label} to={item.destinationPoint?.label} fromPoint={item.originPoint} toPoint={item.destinationPoint} />
                     <Text style={styles.loadDetails}>{item.cargo}</Text>
                     <CapacityBar capacity={capacityOf(item)} language={language} />
                     {!!item.details && <Text style={styles.loadDetails}>{item.details}</Text>}

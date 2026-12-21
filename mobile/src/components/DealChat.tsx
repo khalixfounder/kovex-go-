@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { isLanguage } from '../i18n/languages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Pressable, Text, TextInput } from '../i18n';
@@ -79,7 +80,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
     if (!body) return;
     setDraft('');
     const list = await loadDealMessages(threadId);
-    const next = [...list, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, from: myKey, name: me.name, text: body, at: new Date().toISOString() }];
+    const next = [...list, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, from: myKey, name: me.name, text: body, at: new Date().toISOString(), lang: isLanguage(language) ? language : undefined }];
     await saveDealMessages(threadId, next);
     setMessages(next);
   };
@@ -95,7 +96,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
           </Pressable>
           <View style={styles.avatar}><Text style={styles.avatarText}>{initial}</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.name} numberOfLines={1}>{peer.name}</Text>
+            <Text style={styles.name} numberOfLines={1} translate="name">{peer.name}</Text>
             <Text style={styles.sub} numberOfLines={1}>
               {[peer.roleLabel, formatPhone(peer.phone)].filter(Boolean).join(' · ')}
             </Text>
@@ -130,7 +131,7 @@ export default function DealChat({ visible, threadId, me, peer, subtitle, langua
             return (
               <View key={m.id} style={[styles.bubbleRow, mine && styles.bubbleRowMine]}>
                 <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-                  <Text style={[styles.bubbleText, mine && styles.bubbleTextMine]}>{m.text}</Text>
+                  <Text style={[styles.bubbleText, mine && styles.bubbleTextMine]} lang={m.lang}>{m.text}</Text>
                   <View style={styles.metaRow}>
                     <Text style={[styles.bubbleTime, mine && styles.bubbleTimeMine]}>{time(m.at)}</Text>
                     {mine && <MaterialCommunityIcons name={m.read ? 'check-all' : 'check'} size={14} color={m.read ? '#E3EAE5' : '#E3EAE5'} accessibilityLabel={m.read ? t.read[lang] : undefined} />}

@@ -78,11 +78,22 @@ export const TextInput = forwardRef<ElementRef<typeof RNTextInput>, ComponentPro
   return <RNTextInput ref={ref} placeholder={shownPlaceholder} accessibilityLabel={label} {...rest} />;
 });
 
-export const Pressable = forwardRef<ElementRef<typeof RNPressable>, ComponentProps<typeof RNPressable>>(function Pressable(
-  { accessibilityLabel, ...rest },
-  ref,
-) {
-  const label = useTranslated(accessibilityLabel);
+/** A person's or company's name in the reader's script (Ali → Али for Cyrillic readers); never translated. */
+export function useNameText(name: string): string {
+  return nameIn(useReaderLanguage(), name);
+}
+
+/** Same as useNameText, for lists: pass the reader from useReaderLanguage(). */
+export function nameIn(reader: Language, name: string): string {
+  return toScript(name, scriptOf(reader), reader);
+}
+
+export const Pressable = forwardRef<
+  ElementRef<typeof RNPressable>,
+  ComponentProps<typeof RNPressable> & { /** none: the label is already in the reader's language. */ translate?: 'auto' | 'none' }
+>(function Pressable({ accessibilityLabel, translate = 'auto', ...rest }, ref) {
+  const translated = useTranslated(translate === 'auto' ? accessibilityLabel : undefined);
+  const label = translate === 'auto' ? translated : accessibilityLabel;
   return <RNPressable ref={ref} accessibilityLabel={label} {...rest} />;
 });
 

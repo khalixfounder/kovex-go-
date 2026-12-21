@@ -695,6 +695,7 @@ export function useRoleHome(props: RoleHomeProps) {
       ownerName: fullName,
       originPoint: originPoint ?? undefined,
       destinationPoint: destinationPoint ?? undefined,
+      lang: language,
     }, ...postedLoads];
     try {
       await AsyncStorage.setItem('kovex.loads', JSON.stringify(next));
@@ -823,6 +824,7 @@ export function useRoleHome(props: RoleHomeProps) {
       ownerName: load.ownerName,
       originPoint: load.originPoint,
       destinationPoint: load.destinationPoint,
+      lang: load.lang,
       status: 'accepted',
       tonnes,
       createdAt: reused?.createdAt ?? now,
@@ -1009,6 +1011,7 @@ export function useRoleHome(props: RoleHomeProps) {
       originPoint: item.originPoint,
       destinationPoint: item.destinationPoint,
       totalTonnes: parseTonnes(item.weight),
+      lang: item.lang,
     })),
   ];
   const capacityClaims = [...bookingRequests, ...bidOffers];
@@ -1223,6 +1226,7 @@ export function useRoleHome(props: RoleHomeProps) {
       ownerName: load.ownerName,
       originPoint: load.originPoint,
       destinationPoint: load.destinationPoint,
+      lang: load.lang,
       // Taken straight from the order card: the driver takes what is left of the load.
       status: 'accepted',
       tonnes: capacity.known ? capacity.remaining : undefined,

@@ -105,3 +105,10 @@ test('a lone letter (avatar initial, map marker) is never sent', async () => {
   assert.equal(await engine.request('A · 20 t'), 'A · 20 t');
   assert.equal(calls.length, 0);
 });
+
+test('currency codes are never sent', async () => {
+  const { calls, fetchBatch } = fake();
+  const engine = new TranslationEngine({ target: 'ru', fetchBatch });
+  for (const code of ['UZS', 'USD', 'RUB', 'TJS', 'KZT', 'EUR']) assert.equal(await engine.request(code), code);
+  assert.equal(calls.length, 0);
+});

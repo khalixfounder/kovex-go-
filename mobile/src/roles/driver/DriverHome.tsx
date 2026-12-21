@@ -4,7 +4,7 @@ import LocationMap from '../../components/LocationMap';
 import RouteEstimate from '../../components/RouteEstimate';
 import { formatTonnes } from '../../domain/loadCapacity';
 import { styles } from '../../shared/styles';
-import { RouteStops, cityOf } from '../../shared/ui';
+import { RouteStops, RouteTitle, cityOf } from '../../shared/ui';
 import { formatNumberWithSpaces, formatPriceText } from '../../utils/numberFormatting';
 import ContactCard from '../../components/ContactCard';
 import { roleLabel } from '../../shared/contact';
@@ -177,10 +177,12 @@ export function DriverHome() {
                   accessibilityState={{ expanded }}
                   accessibilityLabel={`${route}, ${cargo ?? ''}`}
                 >
-                  <Text style={styles.loadRoute}>{route}</Text>
+                  <Text style={styles.loadRoute}><RouteTitle route={route} fromPoint={tripOrigin} toPoint={tripDestination} /></Text>
                   <RouteStops
                     from={booking?.originPoint?.label ?? relatedLoad?.originPoint?.label}
                     to={booking?.destinationPoint?.label ?? relatedLoad?.destinationPoint?.label}
+                    fromPoint={tripOrigin}
+                    toPoint={tripDestination}
                   />
                   {!!cargo && <Text style={styles.loadDetails}>{cargo}</Text>}
                   {!!(booking?.tonnes ?? offer?.tonnes) && (

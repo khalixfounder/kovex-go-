@@ -5,7 +5,7 @@ const before = '(?<![\\p{L}\\p{N}])';
 const after = '(?![\\p{L}\\p{N}])';
 const units = ['°C', '°', '%', 'm³', 'm²', 'km/h', 'km', 'kg', 'USD', 'UZS', 'RUB', 'KZT', 'TJS', 'EUR', 'so[\'‘’]m', 'сум', 'руб', 'тг', 't', 'm', 's'];
 const number = '\\d+(?:[ \\u00A0\\u202F]\\d{3})*(?:[.,]\\d+)?';
-export const BRAND_WORDS = ['KoveX Go', 'KoveX', 'FTL', 'LTL', 'ADR', 'CMR', 'SOS', 'GPS', 'WhatsApp', 'SMS', 'Payme', 'Click', 'Uzcard'];
+export const BRAND_WORDS = ['KoveX Go', 'KoveX', 'FTL', 'LTL', 'ADR', 'CMR', 'SOS', 'GPS', 'WhatsApp', 'SMS', 'Payme', 'Click', 'Uzcard', 'UZS', 'USD', 'RUB', 'TJS', 'KZT', 'EUR'];
 
 export const PROTECTED_SOURCE = [
   '\\+\\d{1,3}(?:[ \\-]?\\(?\\d{1,4}\\)?){2,6}',

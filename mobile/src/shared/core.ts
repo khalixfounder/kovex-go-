@@ -73,6 +73,8 @@ export type PostedLoad = {
   ownerName?: string;
   originPoint?: LocationPoint;
   destinationPoint?: LocationPoint;
+  /** Language the shipper wrote the load in. */
+  lang?: Language;
 };
 
 export type LoadDraft = {
@@ -115,6 +117,8 @@ export type MarketplaceLoad = {
   destinationPoint?: LocationPoint;
   /** Total weight in tonnes; lets several trucks share the load. */
   totalTonnes?: number;
+  /** Language the shipper wrote the load in. */
+  lang?: Language;
 };
 
 export type BookingRequest = {
@@ -148,6 +152,8 @@ export type BookingRequest = {
   updatedAt?: string;
   /** Carrier company: which of its drivers runs this load. */
   assignedDriver?: { id: string; name: string; plate: string };
+  /** Language of the load text copied into the booking (cargo, details). */
+  lang?: Language;
 };
 
 export type BidOffer = {
@@ -236,6 +242,7 @@ export function normalizePostedLoad(load: StoredPostedLoad): PostedLoad {
     ownerName: typeof load.ownerName === 'string' ? load.ownerName : undefined,
     originPoint: isLocationPoint(load.originPoint) ? load.originPoint : undefined,
     destinationPoint: isLocationPoint(load.destinationPoint) ? load.destinationPoint : undefined,
+    lang: isLanguage(load.lang) ? load.lang : undefined,
   };
 }
 
@@ -289,6 +296,7 @@ export function isBookingRequest(value: unknown): value is BookingRequest {
     (request.destinationPoint === undefined || isLocationPoint(request.destinationPoint)) &&
     (request.cancelReason === undefined || isCancelReason(request.cancelReason)) &&
     (request.cancelNote === undefined || typeof request.cancelNote === 'string') &&
+    (request.lang === undefined || isLanguage(request.lang)) &&
     (request.status === 'requested' || request.status === 'accepted' || request.status === 'rejected' || request.status === 'delivered' || request.status === 'cancelled');
 }
 

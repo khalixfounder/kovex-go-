@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
-import { Alert, peekTranslation, Pressable, Text, TextInput } from '../i18n';
+import { Alert, nameIn, peekTranslation, Pressable, Text, TextInput, useReaderLanguage, useTranslated } from '../i18n';
 import { type AddContactError, MAX_SOS_CONTACTS, mapsLink, sosLang, sosReasonLabel } from '../domain/sos';
 import { formatPhone } from '../shared/contact';
 import { styles } from '../shared/styles';
@@ -20,6 +20,9 @@ const when = (iso: string) => {
 export default function SosContacts({ phoneKey, language }: { phoneKey: string; language: string }) {
   const lang = sosLang(language);
   const t = (uz: string, ru: string, en: string) => (lang === 'ru' ? ru : lang === 'en' ? en : uz);
+  const reader = useReaderLanguage();
+  const removeWord = t('O‘chirish', 'Удалить', 'Remove');
+  const removeLabel = useTranslated(removeWord) ?? removeWord;
   const { contacts, log, addContact, removeContact } = useSos(phoneKey);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -81,7 +84,8 @@ export default function SosContacts({ phoneKey, language }: { phoneKey: string; 
               onPress={() => confirmRemove(contact.phone, contact.name)}
               style={s.remove}
               accessibilityRole="button"
-              accessibilityLabel={t(`${contact.name}ni o‘chirish`, `Удалить ${contact.name}`, `Remove ${contact.name}`)}
+              accessibilityLabel={`${removeLabel}: ${nameIn(reader, contact.name)}`}
+              translate="none"
             >
               <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.ink2} />
             </Pressable>

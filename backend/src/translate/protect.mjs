@@ -6,7 +6,7 @@ const notLetterBefore = '(?<![\\p{L}\\p{N}])';
 const notLetterAfter = '(?![\\p{L}\\p{N}])';
 const units = ['°C', '°', '%', 'm³', 'm²', 'km/h', 'km', 'kg', 'USD', 'UZS', 'RUB', 'KZT', 'TJS', 'EUR', 'so[\'‘’]m', 'сум', 'руб', 'тг', 't', 'm', 's'];
 const number = '\\d+(?:[ \\u00A0\\u202F]\\d{3})*(?:[.,]\\d+)?';
-const brandWords = ['KoveX Go', 'KoveX', 'FTL', 'LTL', 'ADR', 'CMR', 'SOS', 'GPS', 'WhatsApp', 'SMS', 'Payme', 'Click', 'Uzcard'];
+const brandWords = ['KoveX Go', 'KoveX', 'FTL', 'LTL', 'ADR', 'CMR', 'SOS', 'GPS', 'WhatsApp', 'SMS', 'Payme', 'Click', 'Uzcard', 'UZS', 'USD', 'RUB', 'TJS', 'KZT', 'EUR'];
 
 const PROTECTED = new RegExp([
   // Glossary sentinels put in by glossary.mjs.

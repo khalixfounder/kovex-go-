@@ -1,4 +1,5 @@
 import SosButton from './SosButton';
+import { Place, RouteTitle } from '../shared/ui';
 import CancelBookingSheet from './CancelBookingSheet';
 import type { CancelReason } from '../domain/bookingCancel';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -376,7 +377,7 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
                 <MaterialCommunityIcons name="check-bold" size={44} color="#FFFFFF" />
               </View>
               <Text style={styles.doneTitle}>{copy.delivered[lang]}</Text>
-              <Text style={styles.doneRoute}>{trip.from} → {trip.to}</Text>
+              <Text style={styles.doneRoute}><RouteTitle from={trip.from} to={trip.to} fromPoint={trip.originPoint ?? undefined} toPoint={trip.destinationPoint ?? undefined} /></Text>
               <Text style={styles.doneLabel}>{copy.earned[lang]}</Text>
               <Text style={styles.donePrice}>{trip.price}</Text>
               <Text style={styles.doneHint}>{copy.doneHint[lang]}</Text>
@@ -420,8 +421,8 @@ export default function NavigatorScreen({ trip, stage, language, fallbackStart, 
               <View style={styles.address}>
                 <View style={[styles.addressDot, { backgroundColor: targetColor }]} />
                 <View style={styles.addressTexts}>
-                  <Text style={styles.addressCity}>{stage <= 1 ? trip.from : trip.to}</Text>
-                  {!!target && <Text style={styles.addressLine} numberOfLines={1}>{target.label}</Text>}
+                  <Text style={styles.addressCity}><Place point={target ?? undefined} label={stage <= 1 ? trip.from : trip.to} city /></Text>
+                  {!!target && <Text style={styles.addressLine} numberOfLines={1}><Place point={target} label={target.label} /></Text>}
                 </View>
               </View>
               {stage === 1 && <Text style={styles.hint}>{copy.loadingHint[lang]}</Text>}

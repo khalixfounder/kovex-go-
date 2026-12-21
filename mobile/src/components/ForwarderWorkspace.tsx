@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { RouteTitle } from '../shared/ui';
 import { StyleSheet, View } from 'react-native';
 import { Pressable, Text } from '../i18n';
 import { formatPriceText } from '../utils/numberFormatting';
@@ -66,7 +67,7 @@ export default function ForwarderWorkspace({ language = 'uz-Latn', mode, loads, 
         const saved = savedLoadIds.includes(load.id);
         return (
           <View key={load.id} style={styles.loadCard}>
-            <Text style={styles.route}>{load.from} → {load.to}</Text>
+            <Text style={styles.route}><RouteTitle from={load.from} to={load.to} /></Text>
             <Text style={styles.cargo}>{load.cargo}</Text>
             <Text style={styles.price}>{formatPriceText(load.price)}</Text>
             <Pressable

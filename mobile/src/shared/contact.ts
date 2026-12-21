@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { type DealMessage, isDealMessage } from './dealMessage';
 import { Linking } from 'react-native';
 
 // Reaching the other side of a deal: phone, WhatsApp and the in-app deal chat.
@@ -26,7 +27,7 @@ export function openWhatsApp(phone?: string, text?: string) {
   void Linking.openURL(`https://wa.me/${d}${query}`);
 }
 
-export type DealMessage = { id: string; from: string; name: string; text: string; at: string; read?: boolean };
+export { type DealMessage, isDealMessage } from './dealMessage';
 
 /** One thread per load and pair of people, whoever opens it first. */
 export function dealThreadId(loadId: string, a?: string, b?: string) {
@@ -40,7 +41,7 @@ export async function loadDealMessages(threadId: string): Promise<DealMessage[]>
     const raw = await AsyncStorage.getItem(keyOf(threadId));
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed)
-      ? parsed.filter((m): m is DealMessage => typeof m === 'object' && m !== null && typeof (m as DealMessage).text === 'string' && typeof (m as DealMessage).from === 'string')
+      ? parsed.filter(isDealMessage)
       : [];
   } catch {
     return [];

@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Linking, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { Alert, Pressable, Text } from '../i18n';
+import { Alert, nameIn, Pressable, Text, useReaderLanguage } from '../i18n';
 import Svg, { Circle } from 'react-native-svg';
 import {
   EMERGENCY_NUMBERS,
@@ -68,6 +68,7 @@ const COPY = {
 
 export default function SosButton({ me, language, trip, variant, onEditContacts, onActiveChange, onSheetClosed, showHint: keepHint }: Props) {
   const lang = sosLang(language);
+  const reader = useReaderLanguage();
   const { contacts, record, updateEvent, locate } = useSos(me.phone);
   const [progress, setProgress] = useState(0);
   const [hint, setHint] = useState(false);
@@ -297,7 +298,8 @@ export default function SosButton({ me, language, trip, variant, onEditContacts,
                       onPress={() => sendSms([contact.phone])}
                       style={s.whats}
                       accessibilityRole="button"
-                      accessibilityLabel={`SMS: ${contact.name}`}
+                      accessibilityLabel={`SMS: ${nameIn(reader, contact.name)}`}
+                      translate="none"
                     >
                       <MaterialCommunityIcons name="message-text-outline" size={18} color={colors.brand} />
                       <Text style={s.whatsText}>SMS</Text>
@@ -306,7 +308,8 @@ export default function SosButton({ me, language, trip, variant, onEditContacts,
                       onPress={() => openWhatsApp(contact.phone, message())}
                       style={s.whats}
                       accessibilityRole="button"
-                      accessibilityLabel={`WhatsApp: ${contact.name}`}
+                      accessibilityLabel={`WhatsApp: ${nameIn(reader, contact.name)}`}
+                      translate="none"
                     >
                       <MaterialCommunityIcons name="whatsapp" size={18} color={colors.brand} />
                       <Text style={s.whatsText}>WhatsApp</Text>

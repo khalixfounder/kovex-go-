@@ -56,26 +56,23 @@ function uzbekLatinToCyrillic(part: string): string {
 /** Uzbek Latin text in Uzbek Cyrillic; numbers, prices and codes (FTL, SMS…) stay as they are. */
 export const latinToCyrillic = (text: string) => mapUnprotected(text, uzbekLatinToCyrillic);
 
-// Latin → Cyrillic for names in the other Cyrillic languages (Alisher → Алишер).
-const RU_SINGLE: Record<string, string> = { ...UZ_SINGLE, h: 'х', q: 'к', j: 'дж', x: 'кс', w: 'в', c: 'к' };
-const RU_DIGRAPH: Record<string, string> = { sh: 'ш', ch: 'ч', zh: 'ж', kh: 'х', ts: 'ц', yo: 'ё', yu: 'ю', ya: 'я', ye: 'е' };
+// Latin text in this app is Uzbek romanisation (j = ж, x = х), so the other Cyrillic
+// languages start from Uzbek Cyrillic and swap the letters they do not have.
+const LOCAL_LETTERS: Record<string, Record<string, string>> = {
+  ru: { ў: 'у', ғ: 'г', қ: 'к', ҳ: 'х' },
+  ky: { ў: 'у', ғ: 'г', қ: 'к', ҳ: 'х' },
+  kk: { ў: 'у', ҳ: 'х' },
+  tj: { ў: 'ӯ' },
+};
 
-function russianLatinToCyrillic(part: string): string {
-  let out = '';
-  for (let i = 0; i < part.length; i += 1) {
-    const ch = part[i];
+function localCyrillic(part: string, language: Language): string {
+  const swaps = LOCAL_LETTERS[language] ?? LOCAL_LETTERS.ru;
+  return uzbekLatinToCyrillic(part).replace(/[ўғқҳЎҒҚҲ]/g, (ch) => {
     const lower = ch.toLowerCase();
-    const pair = lower + (part[i + 1] ?? '').toLowerCase();
-    if (RU_DIGRAPH[pair]) {
-      out += withCase(ch, RU_DIGRAPH[pair]);
-      i += 1;
-      continue;
-    }
-    if (isApostrophe(ch)) continue;
-    const mapped = RU_SINGLE[lower];
-    out += mapped ? (isUpper(ch) ? mapped[0].toUpperCase() + mapped.slice(1) : mapped) : ch;
-  }
-  return out;
+    const to = swaps[lower];
+    if (!to) return ch;
+    return ch === lower ? to : to.toUpperCase();
+  });
 }
 
 // Cyrillic → Latin. Central Asian names read best with х → h (Шахзод → Shahzod).
@@ -107,7 +104,7 @@ export function toScript(text: string, script: 'latin' | 'cyrillic', language: L
   const uzbek = language === 'uz-Latn' || language === 'uz-Cyrl';
   if (script === 'cyrillic') {
     if (!/[A-Za-z]/.test(text)) return text;
-    return mapUnprotected(text, uzbek ? uzbekLatinToCyrillic : russianLatinToCyrillic);
+    return mapUnprotected(text, uzbek ? uzbekLatinToCyrillic : (part) => localCyrillic(part, language));
   }
   if (!/[\u0400-\u04FF]/.test(text)) return text;
   return mapUnprotected(text, (part) => cyrillicToLatin(part, uzbek));

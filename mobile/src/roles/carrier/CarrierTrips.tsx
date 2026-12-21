@@ -42,7 +42,7 @@ export function CarrierTrips() {
       ) : driverTripRequests.map((trip) => (
         <View key={trip.id} style={styles.card}>
           <Text style={styles.route}>{trip.route}</Text>
-          <RouteStops from={trip.originPoint?.label ?? trip.from} to={trip.destinationPoint?.label ?? trip.to} />
+          <RouteStops from={trip.originPoint?.label ?? trip.from} to={trip.destinationPoint?.label ?? trip.to} fromPoint={trip.originPoint} toPoint={trip.destinationPoint} />
           <Text style={styles.meta}>
             {trip.cargo}{trip.tonnes ? ` · ${formatTonnes(trip.tonnes)} t` : ''} · {formatPriceText(trip.price)}
           </Text>

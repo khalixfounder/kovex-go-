@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Place } from '../shared/ui';
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Pressable, Text } from '../i18n';
@@ -297,8 +298,8 @@ export default function GoHome({ role, language, name, photo, home, loads, onOpe
                   <View style={[styles.smallDot, styles.dotTo]} />
                 </View>
                 <View style={styles.loadTexts}>
-                  <Text style={styles.loadCity} numberOfLines={1}>{load.from}</Text>
-                  <Text style={styles.loadCity} numberOfLines={1}>{load.to}</Text>
+                  <Text style={styles.loadCity} numberOfLines={1}><Place point={load.point} label={load.from} city /></Text>
+                  <Text style={styles.loadCity} numberOfLines={1}><Place label={load.to} city /></Text>
                   <Text style={styles.loadCargo} numberOfLines={1}>{load.cargo}</Text>
                 </View>
                 <View style={styles.loadPriceBox}>

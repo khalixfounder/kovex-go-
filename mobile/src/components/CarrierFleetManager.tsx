@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Pressable, Text, TextInput } from '../i18n';
+import { nameIn, Pressable, Text, TextInput, useReaderLanguage, useTranslated } from '../i18n';
 import {
   getSuggestedBodyType,
   getVehicleSuggestions,
@@ -27,6 +27,8 @@ type Props = {
 };
 
 export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props) {
+  const reader = useReaderLanguage();
+  const removeLabel = useTranslated('O‘chirish') ?? 'O‘chirish';
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [vehicle, setVehicle] = useState('');
@@ -170,7 +172,7 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
             <MaterialCommunityIcons name="account-outline" size={21} color="#15211A" />
           </View>
           <View style={styles.driverDetails}>
-            <Text style={styles.driverName}>{driver.fullName}</Text>
+            <Text style={styles.driverName} translate="name">{driver.fullName}</Text>
             <Text style={styles.driverMeta}>{driver.phone}</Text>
             <Text style={styles.driverMeta}>{driver.vehicle} · {driver.plate}{driver.bodyType ? ` · ${driver.bodyType}` : ''}</Text>
             {!!driver.payloadTons && (
@@ -179,7 +181,7 @@ export default function CarrierFleetManager({ drivers, onAdd, onRemove }: Props)
               </Text>
             )}
           </View>
-          <Pressable onPress={() => void onRemove(driver.id)} accessibilityRole="button" accessibilityLabel={`${driver.fullName}ni o‘chirish`}>
+          <Pressable onPress={() => void onRemove(driver.id)} accessibilityRole="button" accessibilityLabel={`${removeLabel}: ${nameIn(reader, driver.fullName)}`} translate="none">
             <MaterialCommunityIcons name="delete-outline" size={22} color="#DC2626" />
           </Pressable>
         </View>

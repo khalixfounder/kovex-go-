@@ -43,6 +43,7 @@ test('needsTranslation', () => {
   assert.equal(needsTranslation('14:05 — 20.12.2026'), false);
   assert.equal(needsTranslation('Bron qilish'), true);
   assert.equal(needsTranslation('SOS'), false);
+  for (const code of ['UZS', 'USD', 'RUB', 'TJS', 'KZT', 'EUR']) assert.equal(needsTranslation(code), false, code);
 });
 
 test('unprotect decodes entities and drops stray tags', () => {
