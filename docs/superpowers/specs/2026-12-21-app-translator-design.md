@@ -22,6 +22,26 @@ text other people typed, chat — including loads written in another language.
 - Prices, phone numbers, tonnes, dates and codes (FTL, LTL, ADR, CMR, plate numbers) are
   never changed by translation.
 
+## Premium additions (approved: "bularni ham qo‘sh")
+
+8. **Instant switch, no flicker.** The app's own interface strings are translated once per
+   language ahead of time into bundled translation packs, so switching language is
+   immediate, offline and free; only people's content (loads, chat) is translated online.
+   Strings built at runtime ("3 ta mashina") still go online the first time.
+9. **Logistics glossary.** Fixed per-language terms (body types, "Bron", "Refrijerator",
+   "Bort", "Tent" → «Тент», never «палатка») in one file on the backend, applied to every
+   translation.
+10. **Names and addresses are not machine-translated.** People's and company names only
+    change script (Alisher ↔ Алишер). Addresses come from the map service by coordinates
+    in the reader's language ("Juma shahri" must never become «город Пятница»); without
+    coordinates they only change script.
+11. **Voice in the same language.** Navigator voice prompts and the AI assistant speak and
+    answer in the chosen language, including the new ones.
+12. **First launch follows the phone's language** when it is one of the supported ones;
+    the user can change it any time.
+13. **Content remembers its language.** Loads and chat messages store the language they
+    were written in; text already in the reader's language is never sent for translation.
+
 ## Non-goals
 
 - Changing any layout, colour, spacing or component. The owner's words: "faqat til
