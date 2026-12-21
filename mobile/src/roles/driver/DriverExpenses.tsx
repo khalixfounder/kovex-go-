@@ -1,5 +1,6 @@
 import DriverExpenseTracker from '../../components/DriverExpenseTracker';
 import { useHome } from '../shared/HomeContext';
+import { isLiveBooking } from '../../domain/bookingCancel';
 import { View } from 'react-native';
 
 // Driver: trip expenses.
@@ -15,7 +16,7 @@ export function DriverExpenses() {
         <DriverExpenseTracker
           storageKey={driverExpensesKey}
           trips={driverTripRequests
-            .filter((request) => request.status !== 'rejected')
+            .filter(isLiveBooking)
             .map((request) => ({
               id: request.id,
               route: request.route,

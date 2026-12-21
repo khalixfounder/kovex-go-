@@ -7,6 +7,7 @@ import { type LocationPoint } from '../../components/locationTypes';
 import { type Capacity, claimFits, claimTonnes, computeCapacity, formatTonnes, parseTonnes } from '../../domain/loadCapacity';
 import { type KoveXRole } from '../../domain/roleProfiles';
 import type { RoleTab } from './tabs';
+import { type CancelReason, applyCancel, canCancel, isLiveBooking } from '../../domain/bookingCancel';
 import { type BidOffer, type BookingRequest, type CargoDimensions, EMPTY_DIMENSIONS, type EditableProfile, type Language, type LoadDraft, type MarketplaceLoad, type PostedLoad, type PriceCurrency, deduplicateBookingRequests, isBidOffer, isBookingRequest, isCargoDimensions, isCompanyDriver, isLoadDraft, isStoredPostedLoad, isValidPickupDate, normalizeBidOffer, normalizePostedLoad } from '../../shared/core';
 import { type ChecklistItem, cityOf } from '../../shared/ui';
 import { formatNumberWithSpaces, normalizeNumericInput } from '../../utils/numberFormatting';
@@ -765,10 +766,10 @@ export function useRoleHome(props: RoleHomeProps) {
   };
   const selectedLoadBooking = selectedLoad ? getDriverBooking(selectedLoad.id) : undefined;
   const selectedLoadOffer = selectedLoad ? getDriverActiveOffer(selectedLoad.id) : undefined;
-  const selectedLoadHasBooking = Boolean(selectedLoadBooking && selectedLoadBooking.status !== 'rejected');
+  const selectedLoadHasBooking = isLiveBooking(selectedLoadBooking);
   const hasDriverPendingRequest = (loadId: string) => {
     const booking = getDriverBooking(loadId);
-    return Boolean((booking && booking.status !== 'rejected') || getDriverActiveOffer(loadId));
+    return isLiveBooking(booking) || Boolean(getDriverActiveOffer(loadId));
   };
   // Book at the posted price: confirmed at once, like taking an order in a ride app.
   // A load without a price ("offers wanted") still goes through a price offer.
@@ -799,11 +800,13 @@ export function useRoleHome(props: RoleHomeProps) {
       Alert.alert('Faol reys bor', 'Avval joriy reysni yakunlang, keyin yangi yuk oling.');
       return;
     }
-    const tonnes = existingBooking?.tonnes ?? pickClaimTonnes(load);
+    // After a cancel the driver books afresh: new id, tonnes picked against what is left now.
+    const reused = existingBooking?.status === 'cancelled' ? undefined : existingBooking;
+    const tonnes = reused?.tonnes ?? pickClaimTonnes(load);
     if (tonnes === null) return;
     const now = new Date().toISOString();
     const booked: BookingRequest = {
-      id: existingBooking?.id ?? `${Date.now()}-${load.id}`,
+      id: reused?.id ?? `${Date.now()}-${load.id}`,
       loadId: load.id,
       route: `${load.from} → ${load.to}`,
       from: load.from,
@@ -820,7 +823,7 @@ export function useRoleHome(props: RoleHomeProps) {
       destinationPoint: load.destinationPoint,
       status: 'accepted',
       tonnes,
-      createdAt: existingBooking?.createdAt ?? now,
+      createdAt: reused?.createdAt ?? now,
       updatedAt: now,
     };
     const next = deduplicateBookingRequests(existingBooking
@@ -901,7 +904,7 @@ export function useRoleHome(props: RoleHomeProps) {
     const amount = normalizeNumericInput(offerPrice);
     if (!amount || Number(amount) <= 0 || !Number.isFinite(Number(amount))) return;
     const existingBooking = getDriverBooking(load.id);
-    if (existingBooking && existingBooking.status !== 'rejected') {
+    if (isLiveBooking(existingBooking)) {
       Alert.alert('Bron so‘rovi yuborilgan', 'Bu yuk uchun bron so‘rovingiz bor. Bitta so‘rov turini tanlang.');
       return;
     }
@@ -1213,6 +1216,34 @@ export function useRoleHome(props: RoleHomeProps) {
     saveActiveTrip({ bookingId: booking.id, stage: 0 });
     setNavigatorOpen(true);
   };
+  // Driver takes a booking back: a waiting request is withdrawn, an accepted one is
+  // cancelled with a reason until the cargo is loaded (stage 2). Frees the load and the trip.
+  const cancelBooking = async (bookingId: string, input: { reason?: CancelReason; note?: string }) => {
+    const booking = bookingRequests.find((request) => request.id === bookingId);
+    if (!booking || !isMine(booking)) return;
+    const tripStage = activeTrip?.bookingId === bookingId ? activeTrip.stage : null;
+    const kind = canCancel(booking.status, tripStage);
+    if (kind === 'loaded') {
+      Alert.alert('Yuk mashinada', 'Yuk mashinada. Bekor qilish uchun yuk egasi bilan bog‘laning.');
+      return;
+    }
+    if (!kind || (kind === 'cancel' && !input.reason)) return;
+    const cancelled = applyCancel(booking, { ...input, at: new Date().toISOString() });
+    const next = bookingRequests.map((request) => request.id === bookingId ? cancelled : request);
+    try {
+      await AsyncStorage.setItem('kovex.bookingRequests', JSON.stringify(next));
+    } catch (error) {
+      console.error('Could not cancel booking:', error);
+      Alert.alert('Bron bekor qilinmadi', 'Qurilma xotirasiga saqlashda xatolik yuz berdi.');
+      return;
+    }
+    setBookingRequests(next);
+    if (selectedBooking?.id === bookingId) setSelectedBooking(cancelled);
+    if (activeTrip?.bookingId === bookingId) {
+      setNavigatorOpen(false);
+      saveActiveTrip(null);
+    }
+  };
   const openNavigatorFor = (booking: BookingRequest) => {
     if (booking.status !== 'accepted') return;
     if (!activeTrip || activeTrip.bookingId !== booking.id) saveActiveTrip({ bookingId: booking.id, stage: 0 });
@@ -1443,6 +1474,7 @@ export function useRoleHome(props: RoleHomeProps) {
     setNavigatorOpen,
     saveActiveTrip,
     activeTripBooking,
+    cancelBooking,
     incomingOrder,
     skipOrder,
     sosBusy,

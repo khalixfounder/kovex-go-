@@ -23,6 +23,7 @@ export function CarrierTrips() {
       accepted: { uz: 'Yuk egasi tasdiqladi', ru: 'Грузовладелец подтвердил', en: 'Confirmed by the shipper' }[lang],
       rejected: { uz: 'Rad etildi', ru: 'Отклонено', en: 'Declined' }[lang],
       delivered: { uz: 'Yetkazildi · reys yakunlangan', ru: 'Доставлено · рейс завершён', en: 'Delivered · trip completed' }[lang],
+      cancelled: { uz: 'Bekor qilindi', ru: 'Отменено', en: 'Cancelled' }[lang],
     },
   };
 
@@ -44,8 +45,8 @@ export function CarrierTrips() {
           <Text style={styles.meta}>
             {trip.cargo}{trip.tonnes ? ` · ${formatTonnes(trip.tonnes)} t` : ''} · {formatPriceText(trip.price)}
           </Text>
-          <Text style={[styles.status, trip.status === 'rejected' && styles.statusRejected]}>{t.status[trip.status]}</Text>
-          {trip.status !== 'rejected' && !!trip.ownerPhone && (
+          <Text style={[styles.status, (trip.status === 'rejected' || trip.status === 'cancelled') && styles.statusRejected]}>{t.status[trip.status]}</Text>
+          {trip.status !== 'rejected' && trip.status !== 'cancelled' && !!trip.ownerPhone && (
             <ContactCard
               loadId={trip.loadId}
               me={{ phone: phoneKey, name: fullName }}
@@ -54,7 +55,7 @@ export function CarrierTrips() {
               language={language}
             />
           )}
-          {trip.status !== 'rejected' && trip.status !== 'delivered' && (
+          {trip.status !== 'rejected' && trip.status !== 'cancelled' && trip.status !== 'delivered' && (
             <View style={styles.assignBox}>
               <Text style={styles.assignLabel}>
                 {trip.assignedDriver ? `${t.assigned}: ${trip.assignedDriver.name} · ${trip.assignedDriver.plate}` : t.assign}

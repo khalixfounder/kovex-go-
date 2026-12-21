@@ -3,6 +3,7 @@ import { type CompanyDriver } from '../components/CarrierFleetManager';
 import { type LocationPoint } from '../components/locationTypes';
 import { type KoveXRole, isKoveXRole } from '../domain/roleProfiles';
 import { isVehicleBodyType } from '../domain/vehicleCatalog';
+import { type CancelReason, isCancelReason } from '../domain/bookingCancel';
 
 
 export type Language = 'uz-Latn' | 'uz-Cyrl' | 'ru' | 'tj' | 'en';
@@ -127,8 +128,12 @@ export type BookingRequest = {
   originPoint?: LocationPoint;
   destinationPoint?: LocationPoint;
   /** delivered: the driver finished the trip (pickup, loading, drop-off proofs). Final. */
-  status: 'requested' | 'accepted' | 'rejected' | 'delivered';
+  status: 'requested' | 'accepted' | 'rejected' | 'delivered' | 'cancelled';
   deliveredAt?: string;
+  /** cancelled: the driver withdrew a request or cancelled before loading. */
+  cancelledAt?: string;
+  cancelReason?: CancelReason;
+  cancelNote?: string;
   /** Tonnes the driver takes; missing means the whole load. */
   tonnes?: number;
   createdAt: string;
@@ -275,7 +280,9 @@ export function isBookingRequest(value: unknown): value is BookingRequest {
     (request.details === undefined || typeof request.details === 'string') &&
     (request.originPoint === undefined || isLocationPoint(request.originPoint)) &&
     (request.destinationPoint === undefined || isLocationPoint(request.destinationPoint)) &&
-    (request.status === 'requested' || request.status === 'accepted' || request.status === 'rejected' || request.status === 'delivered');
+    (request.cancelReason === undefined || isCancelReason(request.cancelReason)) &&
+    (request.cancelNote === undefined || typeof request.cancelNote === 'string') &&
+    (request.status === 'requested' || request.status === 'accepted' || request.status === 'rejected' || request.status === 'delivered' || request.status === 'cancelled');
 }
 
 export function deduplicateBookingRequests(requests: BookingRequest[]) {
@@ -285,7 +292,7 @@ export function deduplicateBookingRequests(requests: BookingRequest[]) {
     const existing = byDriverAndLoad.get(key);
     const requestTimestamp = Date.parse(request.updatedAt ?? request.createdAt) || 0;
     const existingTimestamp = existing ? Date.parse(existing.updatedAt ?? existing.createdAt) || 0 : -1;
-    const statusRank = { delivered: 4, accepted: 3, requested: 2, rejected: 1 };
+    const statusRank = { delivered: 4, accepted: 3, requested: 2, cancelled: 1, rejected: 1 };
     if (
       !existing ||
       requestTimestamp > existingTimestamp ||
