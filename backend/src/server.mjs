@@ -1,7 +1,10 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
 import OpenAI, { toFile } from 'openai';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assistants, generalAssistant } from './assistants/index.mjs';
+import { googleProvider, openaiProvider } from './translate/providers.mjs';
+import { createTranslateService } from './translate/service.mjs';
 
 const port = Number(process.env.PORT ?? 3001);
 const maxBodyBytes = 18 * 1024 * 1024;
@@ -12,6 +15,48 @@ const audioTypes = new Map([['audio/webm', 'webm'], ['audio/ogg', 'ogg'], ['audi
 const requestWindowMs = 60_000;
 const requestLimit = Number(process.env.AI_REQUESTS_PER_MINUTE ?? 30);
 const requestCounts = new Map();
+const translateTargets = new Set(['uz', 'ru', 'tg', 'en', 'kk', 'ky', 'tk', 'tr', 'az']);
+const translateLimit = Number(process.env.TRANSLATE_REQUESTS_PER_MINUTE ?? 120);
+const translateCacheFile = fileURLToPath(new URL('../.cache/translations.json', import.meta.url));
+
+/** Google when its key is set, else OpenAI, else none (the route answers 503). */
+function defaultTranslate() {
+  if (process.env.GOOGLE_TRANSLATE_API_KEY) {
+    return { name: 'google', service: createTranslateService({ provider: googleProvider(process.env.GOOGLE_TRANSLATE_API_KEY), cacheFile: translateCacheFile }) };
+  }
+  if (process.env.OPENAI_API_KEY) {
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    return { name: 'openai', service: createTranslateService({ provider: openaiProvider(client, model), cacheFile: translateCacheFile }) };
+  }
+  return { name: null, service: null };
+}
+
+/** Sliding one-minute window per IP; true when this request is over the limit. */
+function overLimit(counts, ip, limit) {
+  const now = Date.now();
+  const recent = (counts.get(ip) ?? []).filter((timestamp) => now - timestamp < requestWindowMs);
+  if (recent.length >= limit) {
+    counts.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  counts.set(ip, recent);
+  if (counts.size > 1000) {
+    for (const [address, timestamps] of counts) {
+      if (timestamps.every((timestamp) => now - timestamp >= requestWindowMs)) counts.delete(address);
+    }
+  }
+  return false;
+}
+
+function badTranslateBody(body) {
+  if (!body || !Array.isArray(body.texts) || !body.texts.every((text) => typeof text === 'string')) return 'texts must be an array of strings';
+  if (body.texts.length > 50) return 'At most 50 strings';
+  if (body.texts.some((text) => text.length > 5000)) return 'Each string at most 5000 characters';
+  if (body.texts.reduce((sum, text) => sum + text.length, 0) > 20000) return 'At most 20000 characters';
+  if (typeof body.target !== 'string' || !translateTargets.has(body.target)) return 'Unknown target';
+  return null;
+}
 
 
 function send(response, status, data) {
@@ -45,7 +90,12 @@ function dataUrlParts(value) {
   return Buffer.from(match[1], 'base64');
 }
 
-const server = createServer(async (request, response) => {
+export function createAppServer(deps = {}) {
+  const fallback = 'translateService' in deps ? null : defaultTranslate();
+  const translateService = fallback ? fallback.service : deps.translateService;
+  const translateProviderName = fallback ? fallback.name : deps.translateProviderName ?? null;
+  const translateCounts = new Map();
+  return createServer(async (request, response) => {
   if (request.method === 'OPTIONS') {
     response.writeHead(204, {
       'Access-Control-Allow-Origin': process.env.CORS_ORIGIN ?? '*',
@@ -55,7 +105,23 @@ const server = createServer(async (request, response) => {
     return response.end();
   }
   if (request.method === 'GET' && request.url === '/health') {
-    return send(response, 200, { ok: true, aiConfigured: Boolean(process.env.OPENAI_API_KEY), assistants: Object.keys(assistants) });
+    return send(response, 200, { ok: true, aiConfigured: Boolean(process.env.OPENAI_API_KEY), assistants: Object.keys(assistants), translateProvider: translateProviderName });
+  }
+  if (request.method === 'POST' && request.url === '/api/translate') {
+    if (!translateService) return send(response, 503, { error: 'Translation not configured' });
+    if (overLimit(translateCounts, request.socket.remoteAddress ?? 'unknown', translateLimit)) {
+      return send(response, 429, { error: 'Too many requests' });
+    }
+    try {
+      const body = await readJson(request);
+      const problem = badTranslateBody(body);
+      if (problem) return send(response, 400, { error: problem });
+      const results = await translateService.translate(body.texts, body.target);
+      return send(response, 200, { translations: results.map((item) => item.text), sources: results.map((item) => item.source) });
+    } catch (error) {
+      console.error('Translate request failed:', error);
+      return send(response, error.status ?? 502, { error: 'Translate request failed' });
+    }
   }
   // One chat service per role: /api/assistant/{driver|shipper|carrier|forwarder}/chat.
   // /api/assistant/chat stays as the general assistant for older clients.
@@ -68,19 +134,8 @@ const server = createServer(async (request, response) => {
   if (!isChat && !isTranscribe) {
     return send(response, 404, { error: 'Not found' });
   }
-  const now = Date.now();
-  const ip = request.socket.remoteAddress ?? 'unknown';
-  const recent = (requestCounts.get(ip) ?? []).filter((timestamp) => now - timestamp < requestWindowMs);
-  if (recent.length >= requestLimit) {
-    requestCounts.set(ip, recent);
+  if (overLimit(requestCounts, request.socket.remoteAddress ?? 'unknown', requestLimit)) {
     return send(response, 429, { error: 'Too many requests', escalate: true, supportPhone });
-  }
-  recent.push(now);
-  requestCounts.set(ip, recent);
-  if (requestCounts.size > 1000) {
-    for (const [address, timestamps] of requestCounts) {
-      if (timestamps.every((timestamp) => now - timestamp >= requestWindowMs)) requestCounts.delete(address);
-    }
   }
   if (!process.env.OPENAI_API_KEY) {
     return send(response, 503, { error: 'AI is not configured', escalate: true, supportPhone });
@@ -153,8 +208,11 @@ const server = createServer(async (request, response) => {
       supportPhone,
     });
   }
-});
+  });
+}
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`KoveX AI service listening on port ${port}`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  createAppServer().listen(port, '0.0.0.0', () => {
+    console.log(`KoveX AI service listening on port ${port}`);
+  });
+}
