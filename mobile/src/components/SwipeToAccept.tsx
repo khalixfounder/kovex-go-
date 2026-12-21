@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, StyleSheet, View } from 'react-native';
+import { Text } from '../i18n';
 
 // "Slide to accept": drag the knob to the right end. When it gets past 80%
 // the track turns green, shows the done label and calls onAccept.

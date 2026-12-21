@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../i18n';
 import { type WalletEntry, formatMoney, mainCurrency, summarize } from '../domain/wallet';
 
 // Driver home: a compact wallet card (today, this month, still owed) that opens the wallet.

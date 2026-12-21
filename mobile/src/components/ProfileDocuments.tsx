@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Image, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput } from '../i18n';
 import type { KoveXRole } from '../domain/roleProfiles';
 import DateField from './DateField';
 

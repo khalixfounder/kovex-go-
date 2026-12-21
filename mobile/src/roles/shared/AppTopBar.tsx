@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../../i18n';
 
 // The one top bar of every page: same height, same place, never scrolls away.
 // Left: the KoveX mark on a root page, or the single Back button on an inner page.

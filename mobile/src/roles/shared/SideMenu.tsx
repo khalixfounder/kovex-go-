@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
-import { Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Platform, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../../i18n';
 import type { RoleTab } from './tabs';
 
 // Side menu (Yandex Go style): every section of the role, opened from the ☰ button.

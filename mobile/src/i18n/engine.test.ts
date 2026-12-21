@@ -14,18 +14,18 @@ function fake(map: (s: string) => string = (s) => `[kk] ${s}`) {
 test('batches and dedupes within a batch and across cache', async () => {
   const { calls, fetchBatch } = fake();
   const engine = new TranslationEngine({ target: 'kk', fetchBatch });
-  const out = await Promise.all([engine.request('A'), engine.request('B'), engine.request('A')]);
-  assert.deepEqual(out, ['[kk] A', '[kk] B', '[kk] A']);
-  assert.deepEqual(calls, [['A', 'B']]);
-  assert.equal(await engine.request('A'), '[kk] A');
+  const out = await Promise.all([engine.request('Ab'), engine.request('Bc'), engine.request('Ab')]);
+  assert.deepEqual(out, ['[kk] Ab', '[kk] Bc', '[kk] Ab']);
+  assert.deepEqual(calls, [['Ab', 'Bc']]);
+  assert.equal(await engine.request('Ab'), '[kk] Ab');
   assert.equal(calls.length, 1);
-  assert.equal(engine.peek('B'), '[kk] B');
+  assert.equal(engine.peek('Bc'), '[kk] Bc');
 });
 
 test('splits a big batch at maxBatch', async () => {
   const { calls, fetchBatch } = fake();
   const engine = new TranslationEngine({ target: 'kk', fetchBatch, maxBatch: 2 });
-  await Promise.all(['a', 'b', 'c', 'd', 'e'].map((s) => engine.request(s)));
+  await Promise.all(['aa', 'bb', 'cc', 'dd', 'ee'].map((s) => engine.request(s)));
   assert.deepEqual(calls.map((c) => c.length), [2, 2, 1]);
 });
 
@@ -46,13 +46,13 @@ test('failed batch resolves to the original and is retried later', async () => {
     now: () => now,
     fetchBatch: async (texts) => { calls.push(texts); if (fail) throw new Error('offline'); return texts.map((s) => `[kk] ${s}`); },
   });
-  assert.equal(await engine.request('A'), 'A');
-  assert.equal(engine.peek('A'), undefined);
-  assert.equal(await engine.request('A'), 'A', 'within 30 s: no new fetch');
+  assert.equal(await engine.request('Ab'), 'Ab');
+  assert.equal(engine.peek('Ab'), undefined);
+  assert.equal(await engine.request('Ab'), 'Ab', 'within 30 s: no new fetch');
   assert.equal(calls.length, 1);
   now += 30_001;
   fail = false;
-  assert.equal(await engine.request('A'), '[kk] A');
+  assert.equal(await engine.request('Ab'), '[kk] Ab');
   assert.equal(calls.length, 2);
 });
 
@@ -62,12 +62,12 @@ test('results for an old target are ignored', async () => {
     target: 'kk',
     fetchBatch: (texts) => new Promise((resolve) => { release = () => resolve(texts.map((s) => `[kk] ${s}`)); }),
   });
-  const pending = engine.request('A');
+  const pending = engine.request('Ab');
   await tick();
   engine.setTarget('ru');
   release();
-  assert.equal(await pending, 'A', 'the waiter gets the original, not the old language');
-  assert.equal(engine.peek('A'), undefined);
+  assert.equal(await pending, 'Ab', 'the waiter gets the original, not the old language');
+  assert.equal(engine.peek('Ab'), undefined);
 });
 
 test('subscribers hear about new translations', async () => {
@@ -75,7 +75,7 @@ test('subscribers hear about new translations', async () => {
   const engine = new TranslationEngine({ target: 'kk', fetchBatch });
   let heard = 0;
   const stop = engine.subscribe(() => { heard += 1; });
-  await engine.request('A');
+  await engine.request('Ab');
   assert.ok(heard >= 1);
   stop();
   engine.setTarget('ru');
@@ -96,4 +96,12 @@ test('initial cache and persist', async () => {
 test('postProcess runs on results', async () => {
   const engine = new TranslationEngine({ target: 'uz', fetchBatch: async (texts) => texts, postProcess: latinToCyrillic });
   assert.equal(await engine.request('salom'), 'салом');
+});
+
+test('a lone letter (avatar initial, map marker) is never sent', async () => {
+  const { calls, fetchBatch } = fake();
+  const engine = new TranslationEngine({ target: 'kk', fetchBatch });
+  assert.equal(await engine.request('T'), 'T');
+  assert.equal(await engine.request('A · 20 t'), 'A · 20 t');
+  assert.equal(calls.length, 0);
 });

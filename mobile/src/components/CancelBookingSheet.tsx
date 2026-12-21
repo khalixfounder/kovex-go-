@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Pressable, Text, TextInput } from '../i18n';
 import { type CancelLang, type CancelReason, CANCEL_REASONS, cancelNeedsNote, cancelReasonLabel } from '../domain/bookingCancel';
 
 export const cancelLang = (language: string): CancelLang =>

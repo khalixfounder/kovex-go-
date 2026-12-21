@@ -17,9 +17,12 @@ export const PROTECTED_SOURCE = [
 
 export const protectedPattern = () => new RegExp(PROTECTED_SOURCE, 'gu');
 
-/** False when only protected parts, spaces and punctuation are left: nothing to translate. */
+/**
+ * False when only protected parts, spaces and punctuation are left, or a lone letter
+ * (an avatar initial, a map marker): nothing to translate.
+ */
 export function needsTranslation(text: string) {
-  return /\p{L}/u.test(text.replace(protectedPattern(), ''));
+  return /\p{L}[^]*\p{L}/u.test(text.replace(protectedPattern(), ''));
 }
 
 /** Runs `change` on the unprotected stretches of `text` only. */

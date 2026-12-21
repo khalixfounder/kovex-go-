@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../i18n';
 import SwipeToAccept from './SwipeToAccept';
 import { distanceKm } from './navigation';
 import type { LocationPoint } from './locationTypes';

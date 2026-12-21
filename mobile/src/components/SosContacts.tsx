@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Alert, peekTranslation, Pressable, Text, TextInput } from '../i18n';
 import { type AddContactError, MAX_SOS_CONTACTS, mapsLink, sosLang, sosReasonLabel } from '../domain/sos';
 import { formatPhone } from '../shared/contact';
 import { styles } from '../shared/styles';
@@ -45,7 +46,7 @@ export default function SosContacts({ phoneKey, language }: { phoneKey: string; 
     const title = t('Kontaktni o‘chirish', 'Удалить контакт', 'Remove contact');
     const body = t(`${contactName} SOS ro‘yxatidan o‘chirilsinmi?`, `Удалить ${contactName} из SOS-контактов?`, `Remove ${contactName} from SOS contacts?`);
     if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${body}`)) removeContact(contactPhone);
+      if (window.confirm(peekTranslation(`${title}\n\n${body}`))) removeContact(contactPhone);
       return;
     }
     Alert.alert(title, body, [

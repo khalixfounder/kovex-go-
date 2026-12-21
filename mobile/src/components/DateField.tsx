@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../i18n';
 
 // A tap-to-pick date field (no typing). Value is "YYYY-MM-DD" or "".
 

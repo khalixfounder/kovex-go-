@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput } from '../i18n';
 import { formatNumberWithSpaces, normalizeNumericInput } from '../utils/numberFormatting';
 
 const categories = [

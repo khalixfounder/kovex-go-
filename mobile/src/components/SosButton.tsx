@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Linking, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text } from '../i18n';
 import Svg, { Circle } from 'react-native-svg';
 import {
   EMERGENCY_NUMBERS,

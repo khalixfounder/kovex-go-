@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../i18n';
 import { addOpenStreetMapTiles, loadLeaflet, removeMapSafely } from './leafletMaps.web';
 import type { LatLng, LeafletMap } from './leafletMaps.web';
 import { distanceKm, type Coord } from './navigation';

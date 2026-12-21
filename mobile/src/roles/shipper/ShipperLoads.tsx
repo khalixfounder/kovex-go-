@@ -7,7 +7,8 @@ import { formatNumberWithSpaces } from '../../utils/numberFormatting';
 import ContactCard from '../../components/ContactCard';
 import { roleLabel } from '../../shared/contact';
 import { useHome } from '../shared/HomeContext';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text } from '../../i18n';
 
 // Shipper: own loads with carriers' requests and price offers.
 export function ShipperLoads() {

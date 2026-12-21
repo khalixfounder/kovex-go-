@@ -13,7 +13,8 @@ import { formatNumberWithSpaces, formatPriceText } from '../../utils/numberForma
 import { useHome } from './HomeContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput } from '../../i18n';
 
 // Profile: overview, account, documents, language and requests.
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;

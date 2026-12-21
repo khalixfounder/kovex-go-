@@ -17,7 +17,8 @@ import { SAMPLE_LOADS } from '../../domain/sampleLoads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
+import { Alert, peekTranslation } from '../../i18n';
 
 export type RoleHomeProps = {
   role: KoveXRole | null;
@@ -1276,7 +1277,7 @@ export function useRoleHome(props: RoleHomeProps) {
 
   const confirmLogout = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      if (window.confirm(settingsCopy.logoutMessage)) void onLogout();
+      if (window.confirm(peekTranslation(settingsCopy.logoutMessage))) void onLogout();
       return;
     }
     Alert.alert(settingsCopy.logout, settingsCopy.logoutMessage, [

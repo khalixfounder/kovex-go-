@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text } from '../i18n';
 import LocationMap from './LocationMap';
 import MarketplaceMap from './MarketplaceMap';
 import SwipeToAccept from './SwipeToAccept';

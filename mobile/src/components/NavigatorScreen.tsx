@@ -4,7 +4,8 @@ import type { CancelReason } from '../domain/bookingCancel';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Modal, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text } from '../i18n';
 import NavMap from './NavMap';
 import {
   bearing, distanceKm, fetchNavRoute, formatDistance, formatDuration, instruction, maneuverIcon,

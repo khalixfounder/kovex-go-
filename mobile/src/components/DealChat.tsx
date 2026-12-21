@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, Text, TextInput } from '../i18n';
 import {
   callPhone, digitsOf, formatPhone, loadDealMessages, openWhatsApp, saveDealMessages, type DealMessage,
 } from '../shared/contact';

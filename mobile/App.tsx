@@ -1,5 +1,5 @@
 import LocationField from './src/components/LocationField';
-import { Text as I18nText, TranslatorProvider } from './src/i18n';
+import { Alert, Pressable, Text, Text as I18nText, TextInput, TranslatorProvider } from './src/i18n';
 import { baseLanguage } from './src/i18n/languages';
 import { type LocationPoint } from './src/components/locationTypes';
 import { type KoveXRole, isRoleProfileComplete } from './src/domain/roleProfiles';
@@ -15,7 +15,7 @@ import { Asset } from 'expo-asset';
 import * as SecureStore from 'expo-secure-store';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Image, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
+import { BackHandler, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, View } from 'react-native';
 
 export default function App() {
   const [step, setStep] = useState<AuthStep>('language');

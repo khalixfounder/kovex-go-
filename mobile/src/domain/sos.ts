@@ -51,8 +51,9 @@ export function sosReasonLabel(reason: SosReason, lang: SosLang) {
 
 /** The app's language setting mapped onto the three SOS languages. */
 export function sosLang(language: string): SosLang {
-  if (language === 'ru' || language === 'tj') return 'ru';
-  if (language === 'en') return 'en';
+  // Kazakh and Kyrgyz families read Russian; Turkish, Azerbaijani and Turkmen get English.
+  if (language === 'ru' || language === 'tj' || language === 'kk' || language === 'ky') return 'ru';
+  if (language === 'en' || language === 'tr' || language === 'az' || language === 'tk') return 'en';
   return 'uz';
 }
 

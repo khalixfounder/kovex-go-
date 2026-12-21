@@ -11,6 +11,7 @@ import {
   normalizePhone,
   removeContact,
   smsUrl,
+  sosLang,
 } from './sos';
 
 test('normalizePhone', () => {
@@ -72,4 +73,13 @@ test('validators', () => {
   assert.equal(isSosContact({ name: 'A' }), false);
   assert.equal(isSosEvent({ id: '1', at: 'x', reason: 'crash', position: null }), true);
   assert.equal(isSosEvent({ id: '1', at: 'x', reason: 'party', position: null }), false);
+});
+
+test('sosLang for the newer languages', () => {
+  assert.equal(sosLang('kk'), 'ru');
+  assert.equal(sosLang('ky'), 'ru');
+  assert.equal(sosLang('tr'), 'en');
+  assert.equal(sosLang('az'), 'en');
+  assert.equal(sosLang('tk'), 'en');
+  assert.equal(sosLang('uz-Cyrl'), 'uz');
 });

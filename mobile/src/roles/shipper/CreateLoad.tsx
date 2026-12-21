@@ -7,7 +7,8 @@ import { CARGO_TYPES, LOADING_METHODS, PACKAGING_TYPES } from '../../shared/core
 import { styles } from '../../shared/styles';
 import { formatNumberWithSpaces, normalizeNumericInput } from '../../utils/numberFormatting';
 import { useHome } from '../shared/HomeContext';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text, TextInput } from '../../i18n';
 
 // Shipper: the quick 2-step "new load" form. Everything optional hides under "Qo‘shimcha".
 const ADR_CLASSES: [string, string][] = [

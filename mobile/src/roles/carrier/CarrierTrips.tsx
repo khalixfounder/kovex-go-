@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Pressable, Text } from '../../i18n';
 import { formatTonnes } from '../../domain/loadCapacity';
 import { RouteStops } from '../../shared/ui';
 import { formatPriceText } from '../../utils/numberFormatting';

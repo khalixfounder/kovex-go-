@@ -1,6 +1,7 @@
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import { Text } from '../i18n';
 import * as Location from 'expo-location';
 import type { LocationPoint } from './locationTypes';
 import { fetchRoadRoute, type RoadCoordinate } from './roadRouting';

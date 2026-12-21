@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Alert, Modal, Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, SafeAreaView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput } from '../i18n';
 import * as Location from 'expo-location';
 import MapPicker from './MapPicker';
 import type { LocationPoint } from './locationTypes';

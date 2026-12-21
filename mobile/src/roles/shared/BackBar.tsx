@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Pressable, Text } from '../../i18n';
 
 // The one "Back" button every inner screen has. It goes exactly one step back.
 export function BackBar({ label, onPress }: { label: string; onPress: () => void }) {
