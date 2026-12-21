@@ -4,6 +4,8 @@ import type { Language } from '../shared/core';
 import { latinToCyrillic } from './cyrillic';
 import { TranslationEngine } from './engine';
 import { translateTarget } from './languages';
+import { cacheToSave, seedCache } from './packCache';
+import { packFor } from './packs';
 import { needsTranslation } from './protect';
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
@@ -31,7 +33,7 @@ const persist = (cache: Record<string, string>) => {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    const entries = Object.entries(cache);
+    const entries = Object.entries(cacheToSave(cache, packFor(language)));
     const kept = Object.fromEntries(entries.slice(Math.max(0, entries.length - MAX_SAVED)));
     AsyncStorage.setItem(storageKey(language), JSON.stringify(kept))
       .catch((error: unknown) => console.error('Could not save translations:', error));
@@ -42,6 +44,7 @@ let postProcess: ((text: string) => string) | undefined;
 // Ўзбекча is Uzbek from the service turned into Cyrillic, so the script step sits in the fetch.
 const engine = new TranslationEngine({
   target: translateTarget(currentLanguage),
+  initial: packFor(currentLanguage),
   fetchBatch: async (texts, target) => {
     const out = await fetchBatch(texts, target);
     return postProcess ? out.map(postProcess) : out;
@@ -55,14 +58,16 @@ export const useReaderLanguage = () => useContext(LanguageContext);
 async function switchLanguage(language: Language) {
   currentLanguage = language;
   postProcess = language === 'uz-Cyrl' ? latinToCyrillic : undefined;
-  // Drop answers for the old language at once; the saved cache follows when it is read.
-  engine.setTarget(translateTarget(language));
+  // Drop answers for the old language at once; the bundled pack is there at once,
+  // and the device's own cache goes on top when it is read.
+  const pack = packFor(language);
+  engine.setTarget(translateTarget(language), pack);
   try {
     const saved = await AsyncStorage.getItem(storageKey(language));
     const parsed: unknown = saved ? JSON.parse(saved) : null;
     if (currentLanguage !== language || !parsed || typeof parsed !== 'object') return;
     const initial = Object.fromEntries(Object.entries(parsed as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
-    engine.setTarget(translateTarget(language), initial);
+    engine.setTarget(translateTarget(language), seedCache(pack, initial));
   } catch (error) {
     console.error('Could not read translations:', error);
   }

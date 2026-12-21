@@ -88,7 +88,13 @@ export class TranslationEngine {
 
   private flush() {
     this.timer = null;
-    const batch = [...this.queue.entries()];
+    // A text may have become known while it waited (language switch with a bundled pack).
+    const batch = [...this.queue.entries()].filter(([text, waiters]) => {
+      const known = this.cache.get(text);
+      if (known === undefined) return true;
+      for (const resolve of waiters) resolve(known);
+      return false;
+    });
     this.queue.clear();
     const size = this.opts.maxBatch ?? 50;
     for (let start = 0; start < batch.length; start += size) {
